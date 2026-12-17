@@ -145,7 +145,7 @@ function SpreadsheetRoot({
             className,
             // The top-layer box is reset to transparent, so without a surface of
             // its own the page would show through the toolbar and tab strip.
-            fs.fullScreen && "bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100",
+            fs.fullScreen && "bg-white text-[color:var(--fancy-text,var(--color-zinc-900))] dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))] dark:text-[color:var(--fancy-text-dark,var(--color-zinc-100))]",
           )}
         >
           {children}

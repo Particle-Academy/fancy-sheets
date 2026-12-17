@@ -53,7 +53,7 @@ export function CellEditor() {
     <input
       ref={inputRef}
       data-fancy-sheets-cell-editor=""
-      className="absolute z-20 border-2 border-blue-500 bg-white px-1 text-[13px] outline-none dark:bg-zinc-800 dark:text-zinc-100"
+      className="absolute z-20 border-2 border-[color:var(--fancy-p-info-500,var(--color-blue-500))] bg-white px-1 text-[13px] outline-none dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))] dark:text-[color:var(--fancy-text-dark,var(--color-zinc-100))]"
       style={{ width: Math.max(width, 60), height: rowHeight }}
       value={editValue}
       onChange={(e) => updateEdit(e.target.value)}

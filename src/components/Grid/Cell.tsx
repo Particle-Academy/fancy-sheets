@@ -120,9 +120,9 @@ export const Cell = memo(function Cell({ address, row, col }: CellProps) {
       aria-colindex={col + 2}
       aria-selected={isSelected}
       className={cn(
-        "relative flex items-center truncate border-r border-b border-zinc-200 bg-white px-1.5 text-[13px] select-none dark:border-zinc-700 dark:bg-zinc-900",
-        isActive && "ring-2 ring-inset ring-blue-500",
-        isSelected && !isActive && "bg-blue-50 dark:bg-blue-950/40",
+        "relative flex items-center truncate border-r border-b border-[color:var(--fancy-border,var(--color-zinc-200))] bg-white px-1.5 text-[13px] select-none dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))]",
+        isActive && "ring-2 ring-inset ring-[color:var(--fancy-p-info-500,var(--color-blue-500))]",
+        isSelected && !isActive && "bg-[color:var(--fancy-p-info-50,var(--color-blue-50))] dark:bg-[color:var(--fancy-p-info-950,var(--color-blue-950))]/40",
         cell?.format?.className,
       )}
       style={{ width, minWidth: width, height: rowHeight, ...formatStyle }}
@@ -169,13 +169,13 @@ export const Cell = memo(function Cell({ address, row, col }: CellProps) {
       )}
       {comment && showComment && (
         <div
-          className="absolute top-full left-0 z-50 mt-0.5 max-w-[200px] rounded border bg-white px-2 py-1.5 text-[11px] leading-tight shadow-lg dark:bg-zinc-800"
+          className="absolute top-full left-0 z-50 mt-0.5 max-w-[200px] rounded border bg-white px-2 py-1.5 text-[11px] leading-tight shadow-lg dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))]"
           style={{ borderColor: commentColor }}
         >
           {comment.author && (
             <div className="mb-0.5 font-semibold" style={{ color: commentColor }}>{comment.author}</div>
           )}
-          <div className="text-zinc-700 dark:text-zinc-200 whitespace-pre-wrap">{comment.text}</div>
+          <div className="text-[color:var(--fancy-text-soft,var(--color-zinc-700))] dark:text-[color:var(--fancy-p-neutral-200,var(--color-zinc-200))] whitespace-pre-wrap">{comment.text}</div>
         </div>
       )}
     </div>

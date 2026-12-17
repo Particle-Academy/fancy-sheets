@@ -37,7 +37,7 @@ export function SpreadsheetSheetTabs({ className }: SpreadsheetSheetTabsProps) {
     <div
       data-fancy-sheets-tabs=""
       className={cn(
-        "flex items-center gap-0.5 border-t border-zinc-200 bg-zinc-50 px-2 py-1 dark:border-zinc-700 dark:bg-zinc-900/50",
+        "flex items-center gap-0.5 border-t border-[color:var(--fancy-border,var(--color-zinc-200))] bg-[color:var(--fancy-p-neutral-50,var(--color-zinc-50))] px-2 py-1 dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-[color:var(--fancy-p-neutral-900,var(--color-zinc-900))]/50",
         className,
       )}
     >
@@ -51,7 +51,7 @@ export function SpreadsheetSheetTabs({ className }: SpreadsheetSheetTabsProps) {
             {isRenaming ? (
               <input
                 aria-label={`Rename sheet ${sheet.name}`}
-                className="rounded border border-blue-500 bg-white px-2 py-0.5 text-[12px] outline-none dark:bg-zinc-800 dark:text-zinc-100"
+                className="rounded border border-[color:var(--fancy-p-info-500,var(--color-blue-500))] bg-white px-2 py-0.5 text-[12px] outline-none dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))] dark:text-[color:var(--fancy-text-dark,var(--color-zinc-100))]"
                 value={renameValue}
                 onChange={(e) => setRenameValue(e.target.value)}
                 onBlur={handleRenameConfirm}
@@ -76,8 +76,8 @@ export function SpreadsheetSheetTabs({ className }: SpreadsheetSheetTabsProps) {
                 className={cn(
                   "rounded px-3 py-1 text-[12px] font-medium transition-colors",
                   isActive
-                    ? "bg-white text-zinc-900 shadow-sm dark:bg-zinc-800 dark:text-zinc-100"
-                    : "text-zinc-500 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800",
+                    ? "bg-white text-[color:var(--fancy-text,var(--color-zinc-900))] shadow-sm dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))] dark:text-[color:var(--fancy-text-dark,var(--color-zinc-100))]"
+                    : "text-[color:var(--fancy-text-muted,var(--color-zinc-500))] hover:bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))] dark:hover:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))]",
                 )}
                 onClick={() => setActiveSheet(sheet.id)}
                 onDoubleClick={() => handleDoubleClick(sheet.id, sheet.name)}
@@ -94,7 +94,7 @@ export function SpreadsheetSheetTabs({ className }: SpreadsheetSheetTabsProps) {
           type="button"
           aria-label={`Delete sheet ${activeSheet.name}`}
           data-fancy-sheets-delete-sheet={activeSheet.id}
-          className="ml-0.5 rounded p-0.5 text-zinc-400 hover:bg-zinc-200 hover:text-zinc-600 dark:hover:bg-zinc-700 dark:hover:text-zinc-300"
+          className="ml-0.5 rounded p-0.5 text-[color:var(--fancy-text-faint,var(--color-zinc-400))] hover:bg-[color:var(--fancy-p-neutral-200,var(--color-zinc-200))] hover:text-[color:var(--fancy-text-subtle,var(--color-zinc-600))] dark:hover:bg-[color:var(--fancy-p-neutral-700,var(--color-zinc-700))] dark:hover:text-[color:var(--fancy-text-soft-dark,var(--color-zinc-300))]"
           onClick={() => deleteSheet(activeSheet.id)}
           title="Delete sheet"
         >
@@ -105,7 +105,7 @@ export function SpreadsheetSheetTabs({ className }: SpreadsheetSheetTabsProps) {
         <button
           type="button"
           aria-label="Add sheet"
-          className="rounded px-2 py-1 text-[12px] font-medium text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-300"
+          className="rounded px-2 py-1 text-[12px] font-medium text-[color:var(--fancy-text-faint,var(--color-zinc-400))] transition-colors hover:bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] hover:text-[color:var(--fancy-text-subtle,var(--color-zinc-600))] dark:hover:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))] dark:hover:text-[color:var(--fancy-text-soft-dark,var(--color-zinc-300))]"
           onClick={addSheet}
           title="Add sheet"
         >

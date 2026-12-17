@@ -200,7 +200,7 @@ describe("SheetWorkbook full screen: layout, host slot, context", () => {
     expect(root.className).toMatch(/\bflex-col\b/);
     // Without a background the top-layer box is transparent and the page shows through.
     expect(root.className).toMatch(/bg-white/);
-    expect(root.className).toMatch(/dark:bg-zinc-900/);
+    expect(root.className).toContain("dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))]");
     const trigger = grid(host).parentElement!;
     expect(trigger.className).toMatch(/\bflex-1\b/);
     expect(trigger.className).toMatch(/\bmin-h-0\b/);

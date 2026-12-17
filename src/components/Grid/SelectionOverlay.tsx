@@ -30,7 +30,7 @@ export function SelectionOverlay() {
         <div
           key={i}
           data-fancy-sheets-selection=""
-          className="pointer-events-none absolute border-2 border-blue-500"
+          className="pointer-events-none absolute border-2 border-[color:var(--fancy-p-info-500,var(--color-blue-500))]"
           style={{
             left: rect.left,
             top: rect.top,

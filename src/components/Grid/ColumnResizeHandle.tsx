@@ -38,7 +38,7 @@ export function ColumnResizeHandle({ colIndex }: ColumnResizeHandleProps) {
   return (
     <div
       data-fancy-sheets-resize-handle=""
-      className="absolute right-0 top-0 h-full w-1 cursor-col-resize hover:bg-blue-500/50"
+      className="absolute right-0 top-0 h-full w-1 cursor-col-resize hover:bg-[color:var(--fancy-p-info-500,var(--color-blue-500))]/50"
       onPointerDown={handlePointerDown}
     />
   );
