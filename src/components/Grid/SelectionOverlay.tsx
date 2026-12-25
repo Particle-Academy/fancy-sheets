@@ -36,7 +36,7 @@ export function SelectionOverlay() {
             top: rect.top,
             width: rect.width,
             height: rect.height,
-            backgroundColor: rect.isPrimary ? "rgba(59, 130, 246, 0.08)" : "rgba(59, 130, 246, 0.05)",
+            backgroundColor: rect.isPrimary ? "color-mix(in srgb, var(--fancy-p-info-500,#3b82f6) 8%, transparent)" : "color-mix(in srgb, var(--fancy-p-info-500,#3b82f6) 5%, transparent)",
           }}
         />
       ))}

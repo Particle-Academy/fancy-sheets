@@ -325,7 +325,7 @@ const [fs, setFs] = useState(false);
 - **From code or an agent**, `useSpreadsheet()` returns `fullScreen` and `setFullScreen`.
 - **Escape** leaves full screen, unless something inside handled it first. An Escape that cancels a cell edit, or a sheet rename, does only that; the next Escape leaves.
 - **Layout.** The root is a flex column and the grid takes the remaining height, so a full-screen sheet shows more rows and columns. `toolbarExtra` stays in the toolbar, so host actions stay reachable.
-- **Background.** While full screen the root gets `bg-white dark:bg-zinc-900`, because the top-layer box is otherwise transparent. Dark mode follows your app's `dark:` variant.
+- **Background.** While full screen the root gets the `--fancy-surface` colour (white, or zinc-900 in dark mode, when it is not set), because the top-layer box is otherwise transparent. Dark mode follows your app's `dark:` variant.
 - Needs `@particle-academy/react-fancy` 5.61.1 or later, and its `styles.css` (which resets the browser's popover box).
 
 ## Custom Context Menus

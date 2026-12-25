@@ -28,7 +28,7 @@ interface SpreadsheetToolbarProps {
  */
 const btnClass = "text-[12px]";
 
-const activeBtnClass = "bg-[color:var(--fancy-p-neutral-200,var(--color-zinc-200))] dark:bg-[color:var(--fancy-p-neutral-700,var(--color-zinc-700))]";
+const activeBtnClass = "bg-[color:var(--fancy-surface-muted,var(--color-zinc-200))] dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-700))]";
 
 function DefaultToolbar({ extra, buttons }: { extra?: React.ReactNode; buttons: Set<ToolbarButton> }) {
   const {
@@ -97,7 +97,7 @@ function DefaultToolbar({ extra, buttons }: { extra?: React.ReactNode; buttons: 
         ? String(cell.value)
         : "";
 
-  const divider = <div className="mx-1 h-4 w-px bg-[color:var(--fancy-p-neutral-200,var(--color-zinc-200))] dark:bg-[color:var(--fancy-p-neutral-700,var(--color-zinc-700))]" />;
+  const divider = <div className="mx-1 h-4 w-px bg-[color:var(--fancy-border,var(--color-zinc-200))] dark:bg-[color:var(--fancy-border-dark,var(--color-zinc-700))]" />;
 
   // Collect visible button groups, inserting dividers between them
   const groups: React.ReactNode[] = [];
@@ -257,11 +257,11 @@ function DefaultToolbar({ extra, buttons }: { extra?: React.ReactNode; buttons: 
           <span className="w-12 shrink-0 text-center text-[11px] font-medium text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]">
             {selection.activeCell}
           </span>
-          <div className="h-4 w-px bg-[color:var(--fancy-p-neutral-200,var(--color-zinc-200))] dark:bg-[color:var(--fancy-p-neutral-700,var(--color-zinc-700))]" />
+          <div className="h-4 w-px bg-[color:var(--fancy-border,var(--color-zinc-200))] dark:bg-[color:var(--fancy-border-dark,var(--color-zinc-700))]" />
           <input
             aria-label={`Formula bar — ${selection.activeCell}`}
             data-fancy-sheets-formula-input=""
-            className="flex-1 rounded-sm bg-transparent text-[13px] dark:text-[color:var(--fancy-text-dark,var(--color-zinc-100))] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[color:var(--fancy-focus,var(--color-blue-500))] dark:focus-visible:ring-[color:var(--fancy-focus-dark,var(--color-blue-400))]"
+            className="flex-1 rounded-sm bg-transparent text-[13px] text-[color:var(--fancy-text,inherit)] dark:text-[color:var(--fancy-text-dark,var(--color-zinc-100))] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[color:var(--fancy-focus,var(--color-blue-500))] dark:focus-visible:ring-[color:var(--fancy-focus-dark,var(--color-blue-400))]"
             value={formulaBarValue}
             onChange={handleFormulaBarChange}
             onKeyDown={handleFormulaBarKeyDown}

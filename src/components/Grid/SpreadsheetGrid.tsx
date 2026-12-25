@@ -196,7 +196,7 @@ export function SpreadsheetGrid({ className }: SpreadsheetGridProps) {
           aria-readonly={readOnly || undefined}
           // The kit focus ring, inset so the scroll container does not clip it.
           className={cn(
-            "relative h-full overflow-auto bg-white dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))]",
+            "relative h-full overflow-auto text-[color:var(--fancy-text,inherit)] dark:text-[color:var(--fancy-text-dark,inherit)] bg-[color:var(--fancy-surface,var(--color-white))] dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))]",
             "focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[color:var(--fancy-focus,var(--color-blue-500))] dark:focus-visible:ring-[color:var(--fancy-focus-dark,var(--color-blue-400))]",
             className,
           )}
@@ -222,7 +222,7 @@ export function SpreadsheetGrid({ className }: SpreadsheetGridProps) {
                     // Frozen rows need a solid background so scrolling content
                     // doesn't bleed through any cell-level transparency
                     // (highlight overlays, alpha format colors, etc.).
-                    isFrozenRow && "bg-white dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))]",
+                    isFrozenRow && "bg-[color:var(--fancy-surface,var(--color-white))] dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))]",
                   )}
                   style={isFrozenRow ? {
                     position: "sticky",
@@ -243,7 +243,7 @@ export function SpreadsheetGrid({ className }: SpreadsheetGridProps) {
                           // Same solid-background guarantee for frozen
                           // columns — keeps the column opaque while content
                           // scrolls horizontally underneath.
-                          isFrozenCol && "bg-white dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))]",
+                          isFrozenCol && "bg-[color:var(--fancy-surface,var(--color-white))] dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))]",
                         )}
                         style={isFrozenCol ? {
                           position: "sticky",
