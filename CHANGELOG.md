@@ -14,13 +14,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **Colours read the kit-wide `--fancy-*` tokens.** The Tailwind palette classes in this package now read react-fancy's semantic roles (`--fancy-text-muted`, `--fancy-border-dark`, ...) or its `--fancy-p-*` primitives, and fall back to the exact colour they painted before. The scrollbar thumb follows them as well. **What you have to do:** normally nothing. With no token set, every colour is the one it was. If your app already sets `--fancy-*` tokens for react-fancy, this package now follows them too, so look at it once after upgrading. Surfaces and the text on them move together, light and dark: cells, the cell editor, the formula bar, sheet tabs, comments and the full-screen background read `--fancy-surface` and the text tokens. **What stays fixed, because it is document content:** a cell's own fill and text colour, the text chosen to read on that fill, and comment and highlight colours.
+- **Colours read the kit-wide `--fancy-*` tokens.** The Tailwind palette classes in this package now read react-fancy's semantic roles (`--fancy-text-muted`, `--fancy-border-dark`, ...) or its `--fancy-p-*` primitives, and fall back to the colour they painted before. The scrollbar thumb follows them as well. **What you have to do:** normally nothing. With no token set, the only colours that change are the ones listed under Fixed. If your app already sets `--fancy-*` tokens for react-fancy, this package now follows them too, so look at it once after upgrading. Surfaces and the text on them move together, light and dark: cells, the cell editor, the formula bar, sheet tabs, comments and the full-screen background read `--fancy-surface` and the text tokens. **What stays fixed, because it is document content:** a cell's own fill and text colour, the text chosen to read on that fill, and comment and highlight colours.
 - **CI: the lab-certificate gate verifies against the lab's rotated key list.**
   The lab's first signing key is retired: certificates it already issued still
   verify, and nothing new it signs ever can. Consumers do nothing.
 - Rebranded the display name to Fancy Dev Kit (README and package description). Package names, the npm scope, URLs and the `fancy-ui` MCP id are unchanged.
 - **Docs:** `AGENTS.md` added: the guide to using this package (install, its entries on the Fancy MCP catalog server, API essentials, traps), and it ships in the package. `CONTRIBUTING.md` added for the contributor notes, with `CLAUDE.md` as a symlink to it. The README points to the MCP server and to `AGENTS.md`. No code changed; nothing to do.
 - CI: re-pin org third-party allowlist to 2614224
+
+### Fixed
+
+- **Faint text in the sheet tabs and headers meets 4.5:1.** Nothing to do. In light mode the add-sheet and delete-sheet buttons go from zinc-400 (2.5:1) to zinc-500 (4.6:1), and a tab you point at that is not active goes from zinc-500 (4.4:1) to zinc-600 (7:1). In dark mode a column or row header you point at goes from zinc-400 (4:1) to zinc-300 (7:1).
 
 ### Security
 

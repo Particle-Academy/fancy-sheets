@@ -61,7 +61,7 @@ export function RowHeader({ rowIndex }: RowHeadersProps) {
         isRowSelected
           ? "bg-[color:var(--fancy-p-info-100,var(--color-blue-100))] text-[color:var(--fancy-p-info-700,var(--color-blue-700))] dark:bg-[color:var(--fancy-p-info-900,var(--color-blue-900))]/50 dark:text-[color:var(--fancy-p-info-300,var(--color-blue-300))]"
           : // zinc-600, not 500: 500 on zinc-100 is 4.39:1 at 11px (axe).
-            "bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] text-[color:var(--fancy-text-subtle,var(--color-zinc-600))] dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]",
+            "bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] text-[color:var(--fancy-text-subtle,var(--color-zinc-600))] dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))] dark:hover:text-[color:var(--fancy-text-soft-dark,var(--color-zinc-300))]",
       )}
       style={{ width: 48, minWidth: 48, height: rowHeight }}
       onMouseDown={handleMouseDown}

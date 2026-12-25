@@ -76,7 +76,7 @@ export function ColumnHeaders() {
               isColSelected
                 ? "bg-[color:var(--fancy-p-info-100,var(--color-blue-100))] text-[color:var(--fancy-p-info-700,var(--color-blue-700))] dark:bg-[color:var(--fancy-p-info-900,var(--color-blue-900))]/50 dark:text-[color:var(--fancy-p-info-300,var(--color-blue-300))]"
                 : // zinc-600, not 500: 500 on the zinc-100 header is 4.39:1.
-                  "text-[color:var(--fancy-text-subtle,var(--color-zinc-600))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]",
+                  "text-[color:var(--fancy-text-subtle,var(--color-zinc-600))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))] dark:hover:text-[color:var(--fancy-text-soft-dark,var(--color-zinc-300))]",
             )}
             style={{ width: getColumnWidth(i), minWidth: getColumnWidth(i) }}
             onMouseDown={(e) => handleColumnMouseDown(i, e)}
