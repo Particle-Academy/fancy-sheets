@@ -62,6 +62,27 @@ describe("opening a .csv", () => {
   });
 });
 
+describe("reading the fields of a .csv", () => {
+  it.each([
+    ["a quote inside a field", '5" pipe,x', [['5" pipe', "x"]]],
+    ["quotes around a word", 'say "hi",2', [['say "hi"', "2"]]],
+    ["a space before a quoted field", 'a, "b, c"', [["a", " b, c"]]],
+    ["an empty quoted field", '"",x', [["", "x"]]],
+    ["a quoted field that is a quote", '"""",x', [['"', "x"]]],
+    ["Windows line ends", "a,1\r\nb,2\r\n", [["a", "1"], ["b", "2"]]],
+    ["old Mac line ends", "a,1\rb,2\r", [["a", "1"], ["b", "2"]]],
+    ["line ends inside quotes", '"a\r\nb\rc",1', [["a\r\nb\rc", "1"]]],
+  ])("%s", (_, csv, rows) => {
+    expect(parseCSV(csv)).toEqual(rows);
+    expect(parseCSV(stringifyCSV(rows))).toEqual(rows);
+  });
+
+  it("keeps a byte order mark at the front of the file", () => {
+    const bom = String.fromCharCode(0xfeff);
+    for (const csv of [`${bom}name,sum\nAda,1`, `${bom}"a,b",c\n1,2`]) expect(saved(csv)).toBe(csv);
+  });
+});
+
 describe("saving a .csv", () => {
   it("writes a number in full, not with an exponent", () => {
     expect(workbookToCSV(bookOf({ A1: { value: 1e-7 }, B1: { value: 1e21 }, C1: { value: -1.5e-9 }, D1: { value: 1.25e22 } }))).toBe(

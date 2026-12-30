@@ -4,12 +4,18 @@ import { SpreadsheetContext } from "./Spreadsheet.context";
 import { useSpreadsheetStore } from "../../hooks/use-spreadsheet-store";
 import { parseAddress, toAddress, expandRange, normalizeRange } from "../../engine/cell-utils";
 import type { SpreadsheetProps, SpreadsheetContextValue } from "./Spreadsheet.types";
+import type { WorkbookData } from "../../types/sheet";
 
 // Sub-components (imported for Object.assign)
 import { SpreadsheetGrid } from "../Grid/SpreadsheetGrid";
 import { SpreadsheetToolbar } from "../Toolbar/SpreadsheetToolbar";
 import { SpreadsheetSheetTabs } from "../SheetTabs/SpreadsheetSheetTabs";
 import { SpreadsheetFullScreenToggle } from "./SpreadsheetFullScreenToggle";
+
+/** Whether two versions of a workbook have the same sheets, rather than being two files. */
+function sameSheets(a: WorkbookData, b: WorkbookData): boolean {
+  return a.sheets.length === b.sheets.length && a.sheets.every((s, i) => s.id === b.sheets[i].id && s.name === b.sheets[i].name);
+}
 
 function SpreadsheetRoot({
   children,
@@ -43,23 +49,37 @@ function SpreadsheetRoot({
   const onChangeRef = useRef(onChange);
   const isExternalSync = useRef(false);
   const prevDataRef = useRef(data);
+  const seenRef = useRef(state.workbook);
   onChangeRef.current = onChange;
 
   // Sync controlled data from parent
   useEffect(() => {
     if (data && data !== prevDataRef.current && data !== state.workbook) {
       isExternalSync.current = true;
-      actions.setWorkbook(data);
+      // Showing another sheet is not reported, so the parent's copy may still name
+      // the one before it. An update from that copy must not move the person back.
+      // Data with the same `sheets` is a request to show the sheet it names.
+      const prev = prevDataRef.current;
+      const shown = state.workbook.activeSheetId;
+      const stay =
+        prev !== undefined && prev.sheets !== data.sheets && prev.activeSheetId === data.activeSheetId && sameSheets(prev, data) &&
+        data.sheets.some((s) => s.id === shown);
+      actions.setWorkbook(stay ? { ...data, activeSheetId: shown } : data);
       prevDataRef.current = data;
     }
   }, [data]);
 
-  // Notify parent of internal changes only
+  // Notify the parent of edits only: not of the workbook it opened with, whose
+  // formulas were calculated here, nor of another sheet being shown. Reporting
+  // those told every host that a file was edited as soon as it was opened.
   useEffect(() => {
+    const seen = seenRef.current;
+    seenRef.current = state.workbook;
     if (isExternalSync.current) {
       isExternalSync.current = false;
       return;
     }
+    if (state.workbook.sheets === seen.sheets) return;
     prevDataRef.current = state.workbook;
     onChangeRef.current?.(state.workbook);
   }, [state.workbook]);

@@ -7,6 +7,7 @@ import { parseAddress, toAddress } from "../engine/cell-utils";
 import { recalculateWorkbook } from "../engine/recalc";
 import { mergeCellFormat } from "../engine/cell-format";
 import { cellEditText, parseCellInput } from "../engine/cell-input";
+import type { PastedCell } from "../engine/clipboard";
 
 // ---------------------------------------------------------------------------
 // State
@@ -42,6 +43,7 @@ function createInitialState(data?: WorkbookData): SpreadsheetState {
 
 type Action =
   | { type: "SET_CELL_VALUE"; address: string; value: string }
+  | { type: "PASTE_CELLS"; address: string; rows: PastedCell[][] }
   | { type: "SET_CELL_FORMAT"; addresses: string[]; format: Partial<CellFormat> }
   | { type: "SET_SELECTION"; cell: string }
   | { type: "EXTEND_SELECTION"; cell: string }
@@ -86,6 +88,40 @@ function pushUndo(state: SpreadsheetState): { undoStack: WorkbookData[]; redoSta
   return { undoStack: stack, redoStack: [] };
 }
 
+/** A cell with text typed into it, or a value pasted into it; the same cell when that is no change. */
+function enterInto(existing: CellData | undefined, input: PastedCell): CellData | undefined {
+  // Nothing pasted clears a cell the way deleting its text does.
+  const entry = typeof input === "string" || input.value !== null ? input : "";
+  // The text the cell already stands for is not a change, and not an undo step:
+  // text "007" given back as "007" stays the text it is.
+  if (typeof entry === "string" ? entry === cellEditText(existing) : !existing?.formula && existing?.value === entry.value) return existing;
+
+  const cell: CellData = typeof entry === "string" ? parseCellInput(entry, existing) : { value: entry.value };
+  // Preserve existing format and meta
+  if (existing?.format) cell.format = existing.format;
+  if (existing?.meta) cell.meta = existing.meta;
+  if (existing?.comment) cell.comment = existing.comment;
+  return cell;
+}
+
+/** Enters cells into the active sheet, as one undo step, or none when nothing changes. */
+function enterCells(state: SpreadsheetState, entries: [string, PastedCell][]): SpreadsheetState {
+  const before = getActiveSheet(state).cells;
+  const cells = { ...before };
+  let changed = false;
+  for (const [address, input] of entries) {
+    const next = enterInto(cells[address], input);
+    if (!next || next === cells[address]) continue;
+    cells[address] = next;
+    changed = true;
+  }
+  if (!changed) return state;
+
+  // Recalculate ALL sheets: cross-sheet refs may depend on this.
+  const workbook = recalculateWorkbook(updateActiveSheet(state, (s) => ({ ...s, cells })));
+  return { ...state, workbook, ...pushUndo(state) };
+}
+
 /**
  * Puts what an open edit holds into its cell and closes it. An edit left as it
  * was opened changes nothing, also when the cell was changed by someone else in
@@ -106,27 +142,15 @@ function commitEdit(state: SpreadsheetState): SpreadsheetState {
 
 function reducer(state: SpreadsheetState, action: Action): SpreadsheetState {
   switch (action.type) {
-    case "SET_CELL_VALUE": {
-      const existing = getActiveSheet(state).cells[action.address];
-      // The text the cell already stands for is not a change, and not an undo step:
-      // text "007" given back as "007" stays the text it is.
-      if (action.value === cellEditText(existing)) return state;
+    case "SET_CELL_VALUE":
+      return enterCells(state, [[action.address, action.value]]);
 
-      const history = pushUndo(state);
-      const cellData: CellData = parseCellInput(action.value, existing);
-
-      // Preserve existing format and meta
-      if (existing?.format) cellData.format = existing.format;
-      if (existing?.meta) cellData.meta = existing.meta;
-      if (existing?.comment) cellData.comment = existing.comment;
-
-      // Update the cell, then recalculate ALL sheets (cross-sheet refs may depend on this)
-      const updatedWorkbook = updateActiveSheet(state, (s) => ({
-        ...s, cells: { ...s.cells, [action.address]: cellData },
-      }));
-      const workbook = recalculateWorkbook(updatedWorkbook);
-
-      return { ...state, workbook, ...history };
+    case "PASTE_CELLS": {
+      const { row, col } = parseAddress(action.address);
+      return enterCells(
+        state,
+        action.rows.flatMap((cells, r) => cells.map((cell, c): [string, PastedCell] => [toAddress(row + r, col + c), cell])),
+      );
     }
 
     case "SET_CELL_FORMAT": {
@@ -263,6 +287,7 @@ function reducer(state: SpreadsheetState, action: Action): SpreadsheetState {
     }
 
     case "RENAME_SHEET":
+      if (state.workbook.sheets.find((s) => s.id === action.sheetId)?.name === action.name) return state;
       return {
         ...state,
         workbook: {
@@ -289,7 +314,9 @@ function reducer(state: SpreadsheetState, action: Action): SpreadsheetState {
       const committed = commitEdit(state);
       return {
         ...committed,
-        workbook: { ...committed.workbook, activeSheetId: action.sheetId },
+        // Only the active sheet: `sheets` stays the same object, which is how the
+        // component knows that nothing was edited.
+        workbook: committed.workbook.activeSheetId === action.sheetId ? committed.workbook : { ...committed.workbook, activeSheetId: action.sheetId },
         selection: { activeCell: "A1", ranges: [{ start: "A1", end: "A1" }] },
       };
     }
@@ -350,6 +377,7 @@ export function useSpreadsheetStore(initialData?: WorkbookData) {
 
   const actions = useMemo(() => ({
     setCellValue: (address: string, value: string) => dispatch({ type: "SET_CELL_VALUE", address, value }),
+    _pasteCells: (address: string, rows: PastedCell[][]) => dispatch({ type: "PASTE_CELLS", address, rows }),
     setCellFormat: (addresses: string[], format: Partial<CellFormat>) => dispatch({ type: "SET_CELL_FORMAT", addresses, format }),
     setSelection: (cell: string) => dispatch({ type: "SET_SELECTION", cell }),
     extendSelection: (cell: string) => dispatch({ type: "EXTEND_SELECTION", cell }),

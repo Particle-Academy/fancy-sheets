@@ -4,12 +4,18 @@ import type { CellData, CellValue } from "../types/cell";
 import { numberOfText } from "./cell-input";
 import { toAddress } from "./cell-utils";
 
+/** What some files begin with. It is before the first field, also when that is quoted. */
+const BOM = String.fromCharCode(0xfeff);
+
 /** Parse CSV text into a 2D string array */
 export function parseCSV(text: string): string[][] {
   const rows: string[][] = [];
   let current = "";
   let inQuotes = false;
   let row: string[] = [];
+  // Whether the field so far is nothing a quote could follow as text: a quote
+  // opens a quoted field only at its start. In `5" pipe` it is an inch sign.
+  let atStart = true;
 
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
@@ -24,19 +30,23 @@ export function parseCSV(text: string): string[][] {
         current += ch;
       }
     } else {
-      if (ch === '"') {
+      if (ch === '"' && atStart) {
         inQuotes = true;
+        atStart = false;
       } else if (ch === ",") {
         row.push(current);
         current = "";
-      } else if (ch === "\n" || (ch === "\r" && text[i + 1] === "\n")) {
+        atStart = true;
+      } else if (ch === "\n" || ch === "\r") {
         row.push(current);
         current = "";
+        atStart = true;
         rows.push(row);
         row = [];
-        if (ch === "\r") i++;
+        if (ch === "\r" && text[i + 1] === "\n") i++;
       } else {
         current += ch;
+        if (ch !== " " && ch !== BOM) atStart = false;
       }
     }
   }
@@ -49,7 +59,9 @@ export function parseCSV(text: string): string[][] {
 
 /** Stringify a 2D array to CSV text */
 export function stringifyCSV(data: string[][]): string {
-  return data
+  const bom = data[0]?.[0]?.startsWith(BOM) ? BOM : "";
+  const rows = bom ? [[data[0][0].slice(1), ...data[0].slice(1)], ...data.slice(1)] : data;
+  return bom + rows
     .map((row) =>
       row
         .map((cell) => {

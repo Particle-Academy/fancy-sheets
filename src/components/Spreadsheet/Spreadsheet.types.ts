@@ -26,6 +26,10 @@ export interface SpreadsheetProps {
   /** Default data (uncontrolled) */
   defaultData?: WorkbookData;
   /** Called on any data change */
+  /**
+   * Called when the workbook is edited, never for opening it, calculating its
+   * formulas, moving around in it or showing another sheet.
+   */
   onChange?: (data: WorkbookData) => void;
   /** Number of columns (default: 26) */
   columnCount?: number;
@@ -111,6 +115,8 @@ export interface SpreadsheetContextValue {
   fullScreen: boolean;
   /** Enter or leave full screen. Reported through `onFullScreenChange`. */
   setFullScreen: (fullScreen: boolean) => void;
+  /** @internal enters what was pasted, as one undo step */
+  _pasteCells: (address: string, rows: import("../../engine/clipboard").PastedCell[][]) => void;
   /** @internal drag-to-select state */
   _isDragging: React.RefObject<boolean>;
 }

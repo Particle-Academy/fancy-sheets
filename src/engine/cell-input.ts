@@ -12,10 +12,10 @@ export function cellEditText(cell: CellData | undefined): string {
 // Typed text can be any length: no two parts of this can match the same digits.
 const NUMBER = /^([+-]?)(\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
 
-/** Whether text is laid out as a number or as TRUE/FALSE, whatever it is read as. */
+/** Whether text is laid out as a number, TRUE/FALSE or a formula, whatever it is read as. */
 function looksLikeValue(text: string): boolean {
   const t = text.trim();
-  return NUMBER.test(t) || /^(true|false)$/i.test(t);
+  return text.startsWith("=") || NUMBER.test(t) || /^(true|false)$/i.test(t);
 }
 
 /**
@@ -34,15 +34,16 @@ export function numberOfText(text: string): number | null {
 
 /**
  * What typing `text` into a cell means: a number, TRUE/FALSE, a formula, or the
- * text itself. Text stays text in a cell formatted as text, and in a cell that
- * already held a number or TRUE/FALSE as text: "007" edited to "0078" is still
- * an id. Clear such a cell first to type a number into it.
+ * text itself. Text stays text in a cell formatted as text, a formula too, and
+ * in a cell that already held a number, TRUE/FALSE or a formula as text: "007"
+ * edited to "0078" is still an id. Clear such a cell first to type a number or a
+ * formula into it.
  */
 export function parseCellInput(text: string, cell: CellData | undefined): Pick<CellData, "value" | "formula" | "computedValue"> {
-  if (text.startsWith("=") && text.length > 1) return { value: text, formula: text.slice(1), computedValue: null };
-
   const heldText = !cell?.formula && typeof cell?.value === "string" && looksLikeValue(cell.value);
   if (cell?.format?.displayFormat === "text" || heldText) return { value: text };
+
+  if (text.startsWith("=") && text.length > 1) return { value: text, formula: text.slice(1), computedValue: null };
 
   const t = text.trim();
   if (/^(true|false)$/i.test(t)) return { value: t.length === 4 };

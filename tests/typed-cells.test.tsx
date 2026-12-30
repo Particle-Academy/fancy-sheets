@@ -50,13 +50,12 @@ function open(cells: Record<string, CellData>): Sheet {
         rowCount={5}
         columnCount={4}
         onChange={(d) => {
-          if (d.sheets !== last.sheets) changes++;
+          changes++;
           last = d;
         }}
       />,
     ),
   );
-  changes = 0;
   return { host, cell: (a) => last.sheets[0].cells[a], changes: () => changes };
 }
 
@@ -111,6 +110,8 @@ const KEPT: Record<string, CellData> = {
   "0x10": { value: "0x10" },
   Infinity: { value: "Infinity" },
   "a phone number": { value: "+15550100" },
+  "an amount as text": { value: "1.50" },
+  "text that is a formula": { value: "=A1" },
   "a phone number with spaces": { value: "0555 0100" },
   "a date as text": { value: "2026-01-15" },
   "a date": { value: "2026-01-15", format: { displayFormat: "date" } },
@@ -231,7 +232,7 @@ describe("what typing gives", () => {
     expect(typed("=1+1")).toMatchObject({ formula: "1+1", computedValue: 2 });
   });
 
-  it.each(["12", "TRUE", "1e5", " 12 "])("%j stays text in a cell formatted as text", (text) => {
+  it.each(["12", "TRUE", "1e5", " 12 ", "=1+1", "=B1"])("%j stays text in a cell formatted as text", (text) => {
     const format = { displayFormat: "text" } as const;
     expect(typed(text, { value: null, format })).toEqual({ value: text, format });
     expect(typed(text, { value: "x", format })).toEqual({ value: text, format });
@@ -241,6 +242,12 @@ describe("what typing gives", () => {
     expect(typed("0078", { value: "007" })).toEqual({ value: "0078" });
     expect(typed("8", { value: "007" })).toEqual({ value: "8" });
     expect(typed("124", { value: "123" })).toEqual({ value: "124" });
+  });
+
+  it("a cell that held a formula as text goes on holding text, until it is cleared", () => {
+    expect(typed("=A12", { value: "=A1" })).toEqual({ value: "=A12" });
+    expect(typed("=1+1", { value: "" })).toMatchObject({ formula: "1+1", computedValue: 2 });
+    expect(typed("=2+2", { value: "=1+1", formula: "1+1", computedValue: 2 })).toMatchObject({ formula: "2+2", computedValue: 4 });
   });
 
   it("a cell that held a word takes a number", () => {

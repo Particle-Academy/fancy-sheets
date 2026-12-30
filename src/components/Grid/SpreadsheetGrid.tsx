@@ -8,7 +8,7 @@ import { Cell } from "./Cell";
 import { CellEditor } from "./CellEditor";
 import { SelectionOverlay } from "./SelectionOverlay";
 import { toAddress, parseAddress } from "../../engine/cell-utils";
-import { cellsToTSV, tsvToCells } from "../../engine/clipboard";
+import { copyCells, pastedCells } from "../../engine/clipboard";
 
 function renderMenuItems(items: SpreadsheetContextMenuItem[], activeCell: string): React.ReactNode {
   return items.map((item, i) => {
@@ -60,9 +60,21 @@ export function SpreadsheetGrid({ className }: SpreadsheetGridProps) {
     undo,
     redo,
     contextMenuItems,
+    _pasteCells,
   } = useSpreadsheet();
 
   const containerRef = useRef<HTMLDivElement>(null);
+
+  const handleCopy = useCallback(() => {
+    const range = selection.ranges[0];
+    if (range) navigator.clipboard.writeText(copyCells(activeSheet.cells, range));
+  }, [selection, activeSheet]);
+
+  const handlePaste = useCallback(() => {
+    navigator.clipboard.readText().then((text) => {
+      if (text) _pasteCells(selection.activeCell, pastedCells(text));
+    });
+  }, [selection, _pasteCells]);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
@@ -83,28 +95,14 @@ export function SpreadsheetGrid({ className }: SpreadsheetGridProps) {
       // Copy
       if ((e.ctrlKey || e.metaKey) && e.key === "c") {
         e.preventDefault();
-        const range = selection.ranges[0];
-        if (range) {
-          const tsv = cellsToTSV(activeSheet.cells, range);
-          navigator.clipboard.writeText(tsv);
-        }
+        handleCopy();
         return;
       }
 
       // Paste
       if ((e.ctrlKey || e.metaKey) && e.key === "v") {
         e.preventDefault();
-        navigator.clipboard.readText().then((text) => {
-          if (!text) return;
-          const { values } = tsvToCells(text);
-          const { row: startRow, col: startCol } = parseAddress(selection.activeCell);
-          for (let r = 0; r < values.length; r++) {
-            for (let c = 0; c < values[r].length; c++) {
-              const addr = toAddress(startRow + r, startCol + c);
-              setCellValue(addr, values[r][c]);
-            }
-          }
-        });
+        if (!readOnly) handlePaste();
         return;
       }
 
@@ -129,7 +127,7 @@ export function SpreadsheetGrid({ className }: SpreadsheetGridProps) {
         setTimeout(() => confirmEdit(), 0);
       }
     },
-    [editingCell, readOnly, navigate, startEdit, confirmEdit, undo, redo],
+    [editingCell, readOnly, navigate, startEdit, confirmEdit, undo, redo, handleCopy, handlePaste],
   );
 
   // Calculate the position of the editing cell for the overlay editor
@@ -142,27 +140,6 @@ export function SpreadsheetGrid({ className }: SpreadsheetGridProps) {
         return { left, top };
       })()
     : null;
-
-  const handleCopy = useCallback(() => {
-    const range = selection.ranges[0];
-    if (range) {
-      const tsv = cellsToTSV(activeSheet.cells, range);
-      navigator.clipboard.writeText(tsv);
-    }
-  }, [selection, activeSheet]);
-
-  const handlePaste = useCallback(() => {
-    navigator.clipboard.readText().then((text) => {
-      if (!text) return;
-      const { values } = tsvToCells(text);
-      const { row: startRow, col: startCol } = parseAddress(selection.activeCell);
-      for (let r = 0; r < values.length; r++) {
-        for (let c = 0; c < values[r].length; c++) {
-          setCellValue(toAddress(startRow + r, startCol + c), values[r][c]);
-        }
-      }
-    });
-  }, [selection, setCellValue]);
 
   const handleClearSelection = useCallback(() => {
     const range = selection.ranges[0];

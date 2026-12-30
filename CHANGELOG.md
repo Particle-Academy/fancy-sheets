@@ -19,6 +19,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `SECOND`, `TEXT`, arithmetic and comparisons take the date cells of a file,
   where they gave `#VALUE!` or false, and `DAY` gives the same day in every time
   zone. Nothing to do.
+- **Opening a workbook no longer counts as editing it.** `onChange` was called as
+  soon as the component appeared, because the formulas were calculated then, so an
+  app could not tell that nothing had changed, and `useSheetSync` saved every
+  workbook it opened. See Changed below for what to do.
+- **Text that begins with `=` stays text.** A text cell `"=A1"` that was opened, or
+  copied and pasted, became a formula, and was then saved as one. Nothing to do.
+- **Copy and paste inside the grid keeps what a cell holds.** The text `"12"` is
+  pasted as text, true as true, and text with a line end in it into one cell. A
+  formula is still pasted as its result. This holds within one page: text copied
+  in another tab or window follows the rules of typing. Nothing to do.
+- **Text pasted from a Windows program** no longer gets a carriage return at the
+  end of each line, and no blank row after the last. Nothing to do.
+- **Copy and paste by keyboard use the cells that are selected now.** After moving
+  with the arrow keys they used the selection from before. Nothing to do.
+- Ctrl+V changes nothing in a read-only grid. It wrote into the cells.
+- `parseCSV` reads a quote inside a field (`5" pipe`) as a character, where it
+  swallowed the fields after it, and reads files whose lines end in a lone
+  carriage return. A byte order mark before a quoted first field is written back
+  at the front of the file. Nothing to do.
 - **Borders with a line style show.** holy-sheet returns a dashed, double or
   thicker border as `{ style, color }`, and the grid drew none of them. If you
   read `format.borderTop` and the other sides yourself, the type is now
@@ -65,11 +84,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `workbookToCSV` writes true and false as `TRUE` and `FALSE`, as the grid and
   holy-sheet do, and very large and very small numbers in full rather than with
   an exponent. Nothing to do unless you look for `true` in the text.
-- **A cell that holds text goes on holding text.** In a cell formatted as text
-  everything but a formula stays as typed, and so it does in a cell that already
-  held a number as text: `"007"` edited to `0078` is still text. To type a number
-  into such a cell, clear it first, or change its format from text. Nothing else
-  to do.
+- **BREAKING (in a minor): a cell that holds text goes on holding text.** In a
+  cell formatted as text everything stays as typed, a formula too, as in Excel.
+  So it does in a cell that already held a number or a formula as text: `"007"`
+  edited to `0078` is still text. **What to do:** to enter a number or a formula
+  into such a cell, clear it first, or change its format from text. The same goes
+  for `setCellValue`.
+- **BREAKING (in a minor): `onChange` is called for edits only**: not when the
+  workbook opens, nor when another sheet is shown. **What to do:** nothing if you
+  use it to save or to mark a file as changed. If you took the calculated results
+  from the first call, call `recalculateWorkbook(data)` yourself. If you read
+  `activeSheetId` from your own copy, for example to export the sheet on screen,
+  take it from `useSpreadsheet().workbook`: your copy has it after the next edit.
+  When you change cells in `data`, the grid stays on the sheet the person is
+  looking at; pass the same `sheets` with another `activeSheetId` to move it.
+- A paste is one undo step, where it was one for each cell. Nothing to do.
 - **`setCellValue` with the text a cell already shows in the editor does
   nothing.** It used to add an undo step. Nothing to do.
 

@@ -26,7 +26,8 @@ next render and re-runs formulas.
 
 ## Autosave (debounced)
 
-`onChange` fires on every mutation. Debounce it to persist:
+`onChange` fires on every edit, and only then: a workbook that was opened and
+looked at has not changed. Debounce it to persist:
 
 ```tsx
 function AutosaveEditor({ initial, save }: { initial: WorkbookData; save: (w: WorkbookData) => Promise<void> }) {

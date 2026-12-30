@@ -54,7 +54,7 @@ Takes `SheetData` directly — no workbook wrapper, no tabs, no toolbar:
 |------|------|---------|-------------|
 | data | `WorkbookData` | - | Controlled workbook |
 | defaultData | `WorkbookData` | empty workbook | Initial workbook (uncontrolled) |
-| onChange | `(data: WorkbookData) => void` | - | Called on any data change |
+| onChange | `(data: WorkbookData) => void` | - | Called when the workbook is edited. Not for opening it, calculating its formulas, moving around or showing another sheet |
 | columnCount | `number` | `26` | Number of columns |
 | rowCount | `number` | `100` | Number of rows |
 | defaultColumnWidth | `number` | `100` | Default column width in px |
@@ -590,7 +590,7 @@ Key properties:
 | `workbook` | Current WorkbookData |
 | `activeSheet` | Currently displayed SheetData |
 | `selection` | `{ activeCell, ranges }` |
-| `setCellValue(addr, val)` | Enter text into a cell, as typing it does: `12` gives a number, `TRUE` true, `=A1` a formula; `007`, `+15550100` and whole numbers over 15 digits stay text, and so does everything but a formula in a cell formatted as `text`. The text the cell already has changes nothing |
+| `setCellValue(addr, val)` | Enter text into a cell, as typing it does: `12` gives a number, `TRUE` true, `=A1` a formula; `007`, `+15550100` and whole numbers over 15 digits stay text, and so does everything, formulas too, in a cell formatted as `text`. The text the cell already has changes nothing |
 | `setCellFormat(addrs[], fmt)` | Apply formatting |
 | `navigate(dir, extend?)` | Move active cell |
 | `startEdit / confirmEdit / cancelEdit` | Edit lifecycle |
