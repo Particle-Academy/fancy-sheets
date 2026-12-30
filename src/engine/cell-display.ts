@@ -1,5 +1,5 @@
 import type { CellData, CellFormat, CellValue } from "../types/cell";
-import { currencySymbol, formatWithCode, isSupportedCode } from "./number-format";
+import { currencySymbol, dateKindOfCode, formatWithCode, isSupportedCode } from "./number-format";
 import { serialOfIso } from "./serial-date";
 
 /** Decimal places a display format shows when the cell does not set `decimals`. */
@@ -25,6 +25,8 @@ export function defaultDecimals(displayFormat: CellFormat["displayFormat"]): num
  *
  * With no `displayFormat`, a `formatCode` is the code itself. One this package
  * cannot render gives `null`: the plain value is right where a guess is not.
+ * A date takes its `formatCode` beside the `displayFormat`, which is how
+ * holy-sheet returns a date that a file lays out in its own way.
  *
  * `null` means no code: the value shows as it is.
  */
@@ -46,9 +48,9 @@ export function displayFormatCode(format: CellFormat | undefined): string | null
       return `${symbol}${body};-${symbol}${body}`;
     }
     case "date":
-      return "yyyy-mm-dd";
     case "datetime":
-      return "yyyy-mm-dd hh:mm:ss";
+      if (format?.formatCode !== undefined && dateKindOfCode(format.formatCode) !== null) return format.formatCode;
+      return fmt === "date" ? "yyyy-mm-dd" : "yyyy-mm-dd hh:mm:ss";
     case undefined:
       if (format?.formatCode !== undefined) return isSupportedCode(format.formatCode) ? format.formatCode : null;
       return format?.decimals !== undefined ? "0" + places(0) : null;
@@ -78,7 +80,9 @@ export function formatCellValue(val: CellValue | undefined, cell: CellData | und
   if (typeof val !== "number") {
     // A date cell of a file holds ISO text, with its time even where the format
     // shows the day alone.
-    const serial = fmt === "date" || fmt === "datetime" ? serialOfIso(val) : null;
+    const code = cell?.format?.formatCode;
+    const isDate = fmt === "date" || fmt === "datetime" || (fmt === undefined && code !== undefined && dateKindOfCode(code) !== null);
+    const serial = isDate ? serialOfIso(val) : null;
     return (serial === null ? null : formatWithCode(serial, displayFormatCode(cell?.format)!)) ?? val;
   }
 

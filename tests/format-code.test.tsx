@@ -38,6 +38,7 @@ function workbookWith(a1: CellData): WorkbookData {
   return wb;
 }
 
+// Each test mounts a whole workbook, which takes seconds on a busy machine.
 describe("a cell shown by a formatCode", () => {
   it.each([
     ["[$NZD] #,##0.00", "NZD 1,234.50", "-NZD 1,234.50"],
@@ -76,7 +77,7 @@ describe("a cell shown by a formatCode", () => {
   });
 });
 
-describe("changing the format of such a cell", () => {
+describe("changing the format of such a cell", { timeout: 30_000 }, () => {
   it("counts and changes the decimals inside the code", () => {
     expect(decimalsOfCode('"No. 0.000 "#,##0.00 "kr"')).toBe(2);
     expect(codeWithDecimals('#,##0.00 "kr";-#,##0.00 "kr"', 3)).toBe('#,##0.000 "kr";-#,##0.000 "kr"');

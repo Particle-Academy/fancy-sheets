@@ -1,6 +1,7 @@
 import type { CellValue } from "../types/cell";
 import type { WorkbookData, SheetData } from "../types/sheet";
 import { expandRange } from "./cell-utils";
+import { numericValueOf, sheetNamed } from "./date-results";
 import { lexFormula } from "./formula/lexer";
 import { parseFormula } from "./formula/parser";
 import { evaluateAST } from "./formula/evaluator";
@@ -69,7 +70,7 @@ export function recalculateSheet(sheet: SheetData, allSheets?: SheetData[]): She
   // Cross-sheet getters
   const getSheetCellValue = (sheetName: string, addr: string): CellValue => {
     if (!allSheets) return "#REF!";
-    const target = allSheets.find((s) => s.name === sheetName || s.id === sheetName);
+    const target = sheetNamed(allSheets, sheetName);
     if (!target) return "#REF!";
     const c = target.cells[addr];
     if (!c) return null;
@@ -79,7 +80,7 @@ export function recalculateSheet(sheet: SheetData, allSheets?: SheetData[]): She
 
   const getSheetRangeValues = (sheetName: string, startAddr: string, endAddr: string): CellValue[] => {
     if (!allSheets) return [];
-    const target = allSheets.find((s) => s.name === sheetName || s.id === sheetName);
+    const target = sheetNamed(allSheets, sheetName);
     if (!target) return [];
     const addresses = expandRange(startAddr, endAddr);
     return addresses.map((a) => {
@@ -90,7 +91,23 @@ export function recalculateSheet(sheet: SheetData, allSheets?: SheetData[]): She
     });
   };
 
-  const ctx = { getSheetCellValue, getSheetRangeValues };
+  // The same cells for the functions that add, count and compare: a date cell is
+  // its serial there, as in a spreadsheet application, where it holds that number.
+  const getNumber = (addr: string): CellValue => numericValueOf(cells[addr], cells, allSheets ?? []);
+  const numbers = {
+    getCellValue: getNumber,
+    getRangeValues: (start: string, end: string): CellValue[] => expandRange(start, end).map(getNumber),
+    getSheetCellValue: (name: string, addr: string): CellValue => {
+      const target = allSheets && sheetNamed(allSheets, name);
+      return target ? numericValueOf(target.cells[addr], target.cells, allSheets) : "#REF!";
+    },
+    getSheetRangeValues: (name: string, start: string, end: string): CellValue[] => {
+      const target = allSheets && sheetNamed(allSheets, name);
+      return target ? expandRange(start, end).map((a) => numericValueOf(target.cells[a], target.cells, allSheets)) : [];
+    },
+  };
+
+  const ctx = { getSheetCellValue, getSheetRangeValues, numbers };
 
   for (const addr of order) {
     const cell = cells[addr];

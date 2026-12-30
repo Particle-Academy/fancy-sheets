@@ -43,8 +43,18 @@ export interface CellFormat {
    * what holy-sheet's `read()` returns for a format in a file that no
    * `displayFormat` describes, e.g. `#,##0.00 "kr"`. Setting a `displayFormat`
    * replaces it. A code this package cannot render shows the plain value.
+   *
+   * A date has both: `displayFormat: "date"` and `formatCode: "d mmm yyyy"`. One
+   * this package cannot render shows as `yyyy-mm-dd`.
    */
   formatCode?: string;
+  /**
+   * The spreadsheet's own date format 14 (with `date`) or 22 (with `datetime`),
+   * which follows the settings of whoever opens the file and so has no code.
+   * holy-sheet's `read()` returns it and its writer writes it back. It shows here
+   * as the `displayFormat` alone does.
+   */
+  builtinFormat?: number;
   /** Background color (any CSS color value) */
   backgroundColor?: string;
   /** Font color (any CSS color value) */

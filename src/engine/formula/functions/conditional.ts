@@ -1,5 +1,11 @@
-import { registerFunction } from "./registry";
+import { registerFunction as register, type FormulaRangeFunction } from "./registry";
+import { serialOfIso } from "../../serial-date";
 import type { CellValue } from "../../../types/cell";
+
+const registerFunction = (name: string, fn: FormulaRangeFunction): void => register(name, fn, "cells");
+
+/** The number in a criterion: a date in it is its serial, as the date cells are. */
+const numberIn = (text: string): number => serialOfIso(text) ?? Number(text);
 
 /** Match a value against a criteria string like ">5", "<>abc", "=text", or plain value */
 function matchesCriteria(value: CellValue, criteria: CellValue): boolean {
@@ -9,29 +15,29 @@ function matchesCriteria(value: CellValue, criteria: CellValue): boolean {
   // Comparison operators
   if (critStr.startsWith("<>")) {
     const target = critStr.slice(2);
-    const num = Number(target);
+    const num = numberIn(target);
     if (!isNaN(num) && typeof value === "number") return value !== num;
     return String(value) !== target;
   }
   if (critStr.startsWith(">=")) {
-    const num = Number(critStr.slice(2));
+    const num = numberIn(critStr.slice(2));
     return typeof value === "number" && value >= num;
   }
   if (critStr.startsWith("<=")) {
-    const num = Number(critStr.slice(2));
+    const num = numberIn(critStr.slice(2));
     return typeof value === "number" && value <= num;
   }
   if (critStr.startsWith(">")) {
-    const num = Number(critStr.slice(1));
+    const num = numberIn(critStr.slice(1));
     return typeof value === "number" && value > num;
   }
   if (critStr.startsWith("<")) {
-    const num = Number(critStr.slice(1));
+    const num = numberIn(critStr.slice(1));
     return typeof value === "number" && value < num;
   }
   if (critStr.startsWith("=")) {
     const target = critStr.slice(1);
-    const num = Number(target);
+    const num = numberIn(target);
     if (!isNaN(num) && typeof value === "number") return value === num;
     return String(value).toLowerCase() === target.toLowerCase();
   }
@@ -47,7 +53,7 @@ function matchesCriteria(value: CellValue, criteria: CellValue): boolean {
 
   // Exact match
   if (typeof criteria === "number") return value === criteria;
-  const num = Number(critStr);
+  const num = numberIn(critStr);
   if (!isNaN(num) && typeof value === "number") return value === num;
   return String(value).toLowerCase() === critStr.toLowerCase();
 }

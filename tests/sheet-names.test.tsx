@@ -49,7 +49,8 @@ function type(host: HTMLElement, tab: number, name: string) {
 }
 const press = (host: HTMLElement, key: string) => act(() => void input(host)!.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })));
 
-describe("adding a sheet", () => {
+// Each test mounts a whole workbook, which takes seconds on a busy machine.
+describe("adding a sheet", { timeout: 30_000 }, () => {
   it.each([
     [["Sheet 1", "Sheet 3"], "Sheet 2"],
     [["Sheet 2"], "Sheet 1"],
@@ -72,7 +73,7 @@ describe("adding a sheet", () => {
   });
 });
 
-describe("renaming a sheet", () => {
+describe("renaming a sheet", { timeout: 30_000 }, () => {
   it.each([["data"], [" DATA "], [""], ["   "]])("to %j is refused, and the editor says why", (name) => {
     const host = mount(["Data", "Other"]);
     type(host, 1, name);

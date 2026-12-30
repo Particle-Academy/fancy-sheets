@@ -54,7 +54,8 @@ function key(target: EventTarget, k: string) {
   return e;
 }
 
-describe("SheetWorkbook full screen: state", () => {
+// Each test mounts a whole workbook, which takes seconds on a busy machine.
+describe("SheetWorkbook full screen: state", { timeout: 30_000 }, () => {
   it("is off by default and the surface carries the handle", () => {
     const { host } = mount(<SheetWorkbook defaultData={workbook()} />);
     expect(surface(host).getAttribute("data-fullscreen")).toBe("false");
@@ -90,7 +91,7 @@ describe("SheetWorkbook full screen: state", () => {
   });
 });
 
-describe("SheetWorkbook full screen: the toggle", () => {
+describe("SheetWorkbook full screen: the toggle", { timeout: 30_000 }, () => {
   it("sits in the workbook's own toolbar, named, and toggles both ways", () => {
     const onChange = vi.fn();
     const { host } = mount(<SheetWorkbook defaultData={workbook()} onFullScreenChange={onChange} />);
@@ -134,7 +135,7 @@ describe("SheetWorkbook full screen: the toggle", () => {
   });
 });
 
-describe("SheetWorkbook full screen: Escape", () => {
+describe("SheetWorkbook full screen: Escape", { timeout: 30_000 }, () => {
   it("leaves full screen on Escape from the grid when nothing is being edited", () => {
     const onChange = vi.fn();
     const { host } = mount(<SheetWorkbook defaultData={workbook()} defaultFullScreen onFullScreenChange={onChange} />);
@@ -192,7 +193,7 @@ describe("SheetWorkbook full screen: Escape", () => {
   });
 });
 
-describe("SheetWorkbook full screen: layout, host slot, context", () => {
+describe("SheetWorkbook full screen: layout, host slot, context", { timeout: 30_000 }, () => {
   it("is a flex column while full screen, with the grid taking the remaining height", () => {
     const { host } = mount(<SheetWorkbook defaultData={workbook()} defaultFullScreen />);
     const root = surface(host);

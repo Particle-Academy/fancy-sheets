@@ -93,6 +93,17 @@ export function isSupportedCode(code: string): boolean {
   return !fraction || date;
 }
 
+/**
+ * Whether a code shows a date, and if so whether with a time of day; null for a
+ * code that shows a number. Decided as holy-sheet decides it when it reads a file.
+ */
+export function dateKindOfCode(code: string): "date" | "datetime" | null {
+  if (!isSupportedCode(code)) return null;
+  const tokens = tokenize(splitSections(code)[0]);
+  if (tokens.some((t) => t.kind === "ampm" || (t.kind === "date" && /^[hs]/i.test(t.text)))) return "datetime";
+  return tokens.some((t) => t.kind === "date") ? "date" : null;
+}
+
 /** Where a section's number is: its integer placeholders end at `point`, its decimals at `end`. */
 function numberSpan(section: string): { point: number; end: number } | null {
   let i = 0;

@@ -17,6 +17,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   another sheet has, in any letter case, or to nothing keeps the old name and the
   editor says why, and `workbookFromRead` and `csvToWorkbook` no longer give a
   repeated or an empty name. Nothing to do.
+- **A date shows in the layout of its file.** The releases of holy-sheet after 2.15
+  return a `formatCode` beside `displayFormat: "date"` for a date such as
+  `5 May 2024`. The grid shows the date through it, the toolbar says "Custom" for
+  such a cell, and choosing another format replaces it. `CellFormat` has
+  `builtinFormat` for the date that follows the settings of whoever opens the file.
+  Nothing to do.
+
+### Changed
+
+- **BREAKING (in a minor): totals count dates.** `SUM`, `AVERAGE`, `MIN`, `MAX`,
+  `COUNT`, `MEDIAN`, `PRODUCT`, the `...IF` and `...IFS` functions and the
+  rounding functions take a date cell of a file as its serial number, as
+  spreadsheet applications do. They passed it over, so `MAX` of a column of dates
+  was 0, and `INT` of a date was `#VALUE!`. `MIN` and `MAX` of dates show as a
+  date, and so does a formula that is only a reference to one. Text that only looks
+  like a date is still passed over. What to do: nothing, unless a total covered a
+  column with both numbers and dates and relied on the dates being left out. Point
+  that formula at the numbers.
 
 ## [0.17.0] - 2026-12-30
 

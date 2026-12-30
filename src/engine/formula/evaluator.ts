@@ -36,13 +36,15 @@ export interface EvaluatorContext {
   getRangeValues: RangeValueGetter;
   getSheetCellValue?: SheetCellValueGetter;
   getSheetRangeValues?: SheetRangeValueGetter;
+  /** The same cells with each date as its serial, for the functions that add, count and compare numbers. */
+  numbers?: Omit<EvaluatorContext, "numbers">;
 }
 
 export function evaluateAST(
   node: FormulaASTNode,
   getCellValue: CellValueGetter,
   getRangeValues: RangeValueGetter,
-  ctx?: { getSheetCellValue?: SheetCellValueGetter; getSheetRangeValues?: SheetRangeValueGetter },
+  ctx?: Omit<EvaluatorContext, "getCellValue" | "getRangeValues">,
 ): CellValue {
   switch (node.type) {
     case "number":
@@ -75,16 +77,21 @@ export function evaluateAST(
       const entry = getFunction(node.name);
       if (!entry) return `#NAME?`;
 
+      // What the arguments that are cells read from; every other one is a result.
+      const cells: EvaluatorContext = (entry.dates && ctx?.numbers) || { ...ctx, getCellValue, getRangeValues };
       const argValues: CellValue[][] = node.args.map((arg) => {
         if (arg.type === "rangeRef") {
-          return getRangeValues(arg.start, arg.end);
+          return cells.getRangeValues(arg.start, arg.end);
         }
         if (arg.type === "sheetRangeRef") {
-          if (!ctx?.getSheetRangeValues) return ["#REF!" as CellValue];
-          return ctx.getSheetRangeValues(arg.sheet, arg.start, arg.end);
+          if (!cells.getSheetRangeValues) return ["#REF!" as CellValue];
+          return cells.getSheetRangeValues(arg.sheet, arg.start, arg.end);
+        }
+        if (arg.type === "cellRef" || arg.type === "sheetCellRef") {
+          return [evaluateAST(arg, cells.getCellValue, cells.getRangeValues, cells)];
         }
         const val = evaluateAST(arg, getCellValue, getRangeValues, ctx);
-        return [val];
+        return [entry.dates === "values" && typeof val === "string" ? (serialOfIso(val) ?? val) : val];
       });
 
       try {

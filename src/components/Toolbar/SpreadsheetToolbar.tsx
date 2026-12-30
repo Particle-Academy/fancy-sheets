@@ -57,8 +57,9 @@ function DefaultToolbar({ extra, buttons }: { extra?: React.ReactNode; buttons: 
   const textAlign = cell?.format?.textAlign ?? "left";
   const displayFormat = cell?.format?.displayFormat ?? "auto";
   // A number format from a file that is none of the listed ones.
-  const formatCode = cell?.format?.displayFormat === undefined ? cell?.format?.formatCode : undefined;
-  const explicitDecimals = formatCode !== undefined ? decimalsOfCode(formatCode) : cell?.format?.decimals;
+  const isDate = displayFormat === "date" || displayFormat === "datetime";
+  const formatCode = cell?.format?.displayFormat === undefined || isDate ? cell?.format?.formatCode : undefined;
+  const explicitDecimals = formatCode !== undefined && !isDate ? decimalsOfCode(formatCode) : cell?.format?.decimals;
 
   // Detect actual decimal places from the cell's current value
   const cellValue = cell?.computedValue ?? cell?.value;

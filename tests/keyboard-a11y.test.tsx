@@ -68,7 +68,8 @@ function focusedClasses(el: HTMLElement): string[] {
   return (document.activeElement as HTMLElement).className.split(/\s+/);
 }
 
-describe("visible focus", () => {
+// Each test mounts a whole workbook, which takes seconds on a busy machine.
+describe("visible focus", { timeout: 30_000 }, () => {
   it("the focused grid container itself carries the kit focus ring", () => {
     const host = mount(<SheetWorkbook defaultData={createEmptyWorkbook()} />);
     const classes = focusedClasses(grid(host));
@@ -83,7 +84,7 @@ describe("visible focus", () => {
   });
 });
 
-describe("grid — no keyboard trap (APG data grid)", () => {
+describe("grid — no keyboard trap (APG data grid)", { timeout: 30_000 }, () => {
   it("does not intercept Tab when no cell is being edited, so focus leaves the grid", () => {
     const host = mount(<SheetWorkbook defaultData={createEmptyWorkbook()} />);
     expect(activeCell(host)).toBe("A1");

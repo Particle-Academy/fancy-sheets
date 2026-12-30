@@ -24,7 +24,8 @@ afterEach(() => {
 
 const LOOKS = [false, true].flatMap((dark) => [false, true].map((hover) => ({ dark, hover })));
 
-describe("the workbook", () => {
+// Each test mounts a whole workbook, which takes seconds on a busy machine.
+describe("the workbook", { timeout: 30_000 }, () => {
   const workbook = () => {
     const w = createEmptyWorkbook();
     const first = w.sheets[0]!;

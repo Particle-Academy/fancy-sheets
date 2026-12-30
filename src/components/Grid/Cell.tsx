@@ -1,8 +1,9 @@
-import { useCallback, memo, useState } from "react";
+import { useCallback, memo, useMemo, useState } from "react";
 import { cn } from "@particle-academy/react-fancy";
 import { useSpreadsheet } from "../Spreadsheet/Spreadsheet.context";
 import type { CellData } from "../../types/cell";
 import { formatCellValue } from "../../engine/cell-display";
+import { dateFormatOf, type DateFormat } from "../../engine/date-results";
 
 const BORDER_SIDES = ["borderTop", "borderRight", "borderBottom", "borderLeft"] as const;
 
@@ -23,14 +24,15 @@ interface CellProps {
   col: number;
 }
 
-function getCellDisplayValue(cell: CellData | undefined): string {
+function getCellDisplayValue(cell: CellData | undefined, date: DateFormat | null): string {
   if (!cell) return "";
   const val = cell.formula && cell.computedValue !== undefined ? cell.computedValue : cell.value;
-  return formatCellValue(val, cell);
+  return formatCellValue(val, date === null ? cell : { ...cell, format: { ...cell.format, ...date } });
 }
 
 export const Cell = memo(function Cell({ address, row, col }: CellProps) {
   const {
+    workbook,
     activeSheet,
     selection,
     editingCell,
@@ -52,7 +54,12 @@ export const Cell = memo(function Cell({ address, row, col }: CellProps) {
   const isActive = isCellActive(address);
   const isSelected = isCellSelected(address);
   const isEditing = editingCell === address;
-  const displayValue = getCellDisplayValue(cell);
+  // A formula without a format of its own shows a date it returns as that date is shown.
+  const date = useMemo(
+    () => (cell?.formula ? dateFormatOf(cell, activeSheet.cells, workbook.sheets) : null),
+    [cell, activeSheet.cells, workbook.sheets],
+  );
+  const displayValue = getCellDisplayValue(cell, date);
   const width = getColumnWidth(col);
 
   const handleMouseDown = useCallback(

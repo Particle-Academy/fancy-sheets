@@ -1,5 +1,8 @@
-import { registerFunction } from "./registry";
+import { registerFunction as register, type FormulaRangeFunction } from "./registry";
 import type { CellValue } from "../../../types/cell";
+
+/** Every function here works on numbers, so a date is its serial to all of them. */
+const registerFunction = (name: string, fn: FormulaRangeFunction): void => register(name, fn, "values");
 
 function toNumbers(args: CellValue[][]): number[] {
   const nums: number[] = [];
