@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-30
+
 ### Fixed
 
 - **A date with a time of day shows as the cell's format says, and formulas read
