@@ -1,5 +1,5 @@
 import type { CellData, CellFormat, CellValue } from "../types/cell";
-import { currencySymbol, formatWithCode } from "./number-format";
+import { currencySymbol, formatWithCode, isSupportedCode } from "./number-format";
 
 /** Decimal places a display format shows when the cell does not set `decimals`. */
 export function defaultDecimals(displayFormat: CellFormat["displayFormat"]): number | undefined {
@@ -21,6 +21,9 @@ export function defaultDecimals(displayFormat: CellFormat["displayFormat"]): num
  * and `currency` (`NumFmtBuilder` in all three of its runtimes). So a workbook
  * reads the same in this grid as in Excel or LibreOffice after export, and a
  * file holy-sheet read back renders as its author formatted it.
+ *
+ * With no `displayFormat`, a `formatCode` is the code itself. One this package
+ * cannot render gives `null`: the plain value is right where a guess is not.
  *
  * `null` means no code: the value shows as it is.
  */
@@ -46,6 +49,8 @@ export function displayFormatCode(format: CellFormat | undefined): string | null
     case "datetime":
       return "yyyy-mm-dd hh:mm:ss";
     case undefined:
+      if (format?.formatCode !== undefined) return isSupportedCode(format.formatCode) ? format.formatCode : null;
+      return format?.decimals !== undefined ? "0" + places(0) : null;
     case "auto":
       // Auto shows the value, rounded when the cell asks for decimal places.
       return format?.decimals !== undefined ? "0" + places(0) : null;
@@ -71,7 +76,8 @@ export function formatCellValue(val: CellValue | undefined, cell: CellData | und
   if (typeof val !== "number") return String(val);
 
   const fmt = cell?.format?.displayFormat;
-  if ((fmt === undefined || fmt === "auto") && isDateFormula(cell?.formula)) {
+  const hasCode = fmt === undefined && cell?.format?.formatCode !== undefined;
+  if ((fmt === undefined || fmt === "auto") && !hasCode && isDateFormula(cell?.formula)) {
     return formatWithCode(val, val % 1 === 0 ? "yyyy-mm-dd" : "yyyy-mm-dd hh:mm:ss") ?? String(val);
   }
 

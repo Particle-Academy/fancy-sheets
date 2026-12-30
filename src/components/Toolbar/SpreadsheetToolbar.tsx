@@ -3,6 +3,7 @@ import { Button, Select, cn } from "@particle-academy/react-fancy";
 import { useSpreadsheet } from "../Spreadsheet/Spreadsheet.context";
 import { SpreadsheetFullScreenToggle } from "../Spreadsheet/SpreadsheetFullScreenToggle";
 import { defaultDecimals } from "../../engine/cell-display";
+import { currencySymbol, decimalsOfCode } from "../../engine/number-format";
 
 /** Toolbar button groups that can be toggled on/off */
 export type ToolbarButton = "undo" | "bold" | "align" | "freeze" | "format" | "decimals" | "formulaBar" | "fullScreen";
@@ -54,7 +55,9 @@ function DefaultToolbar({ extra, buttons }: { extra?: React.ReactNode; buttons: 
   const isItalic = cell?.format?.italic ?? false;
   const textAlign = cell?.format?.textAlign ?? "left";
   const displayFormat = cell?.format?.displayFormat ?? "auto";
-  const explicitDecimals = cell?.format?.decimals;
+  // A number format from a file that is none of the listed ones.
+  const formatCode = cell?.format?.displayFormat === undefined ? cell?.format?.formatCode : undefined;
+  const explicitDecimals = formatCode !== undefined ? decimalsOfCode(formatCode) : cell?.format?.decimals;
 
   // Detect actual decimal places from the cell's current value
   const cellValue = cell?.computedValue ?? cell?.value;
@@ -196,14 +199,17 @@ function DefaultToolbar({ extra, buttons }: { extra?: React.ReactNode; buttons: 
           // <Select> is full-width by default; the bare <select> it replaced was
           // h-6 and content-sized, so without this it eats the whole toolbar.
           className="w-36 text-[11px]"
-          value={displayFormat}
-          onValueChange={(v) => setCellFormat(selectedAddresses, { displayFormat: v as any })}
+          value={formatCode !== undefined ? "custom" : displayFormat}
+          onValueChange={(v) => {
+            if (v !== "custom") setCellFormat(selectedAddresses, { displayFormat: v as any });
+          }}
           disabled={readOnly}
           list={[
+            ...(formatCode !== undefined ? [{ value: "custom", label: "Custom" }] : []),
             { value: "auto", label: "Auto" },
             { value: "text", label: "Text" },
             { value: "number", label: "Number" },
-            { value: "currency", label: "Currency ($)" },
+            { value: "currency", label: `Currency (${currencySymbol(cell?.format?.currency).trim()})` },
             { value: "percentage", label: "Percentage (%)" },
             { value: "date", label: "Date" },
             { value: "datetime", label: "Date & Time" },

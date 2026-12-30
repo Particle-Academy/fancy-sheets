@@ -5,6 +5,7 @@ import type { SelectionState, CellRange } from "../types/selection";
 import { createEmptyWorkbook, createEmptySheet } from "../types/sheet";
 import { parseAddress, toAddress } from "../engine/cell-utils";
 import { recalculateWorkbook } from "../engine/recalc";
+import { mergeCellFormat } from "../engine/cell-format";
 
 // ---------------------------------------------------------------------------
 // State
@@ -123,7 +124,7 @@ function reducer(state: SpreadsheetState, action: Action): SpreadsheetState {
         const cells = { ...s.cells };
         for (const addr of action.addresses) {
           const existing = cells[addr] ?? { value: null };
-          cells[addr] = { ...existing, format: { ...existing.format, ...action.format } };
+          cells[addr] = { ...existing, format: mergeCellFormat(existing.format, action.format) };
         }
         return { ...s, cells };
       });

@@ -5,12 +5,23 @@ type Json = Record<string, unknown>;
 
 const isObject = (v: unknown): v is Json => v !== null && typeof v === "object" && !Array.isArray(v);
 
+/**
+ * A read currency with no name is one the reader could not name (holy-sheet
+ * before the release that returns `formatCode` for it). This package's default
+ * is US dollars, which would be a statement about someone else's money: the
+ * amount shows as a number instead.
+ */
+function toFormat(format: Json): Json {
+  if (format.displayFormat !== "currency" || (typeof format.currency === "string" && format.currency !== "")) return format;
+  return { ...format, displayFormat: "number", decimals: format.decimals ?? 2 };
+}
+
 function toCell(cell: unknown): CellData {
   if (!isObject(cell)) return { value: cell } as CellData;
 
   const out: Json = { value: cell.value ?? null };
   if (typeof cell.formula === "string") out.formula = cell.formula;
-  if (isObject(cell.format)) out.format = cell.format;
+  if (isObject(cell.format)) out.format = toFormat(cell.format);
   if (isObject(cell.comment)) out.comment = cell.comment;
 
   return out as unknown as CellData;

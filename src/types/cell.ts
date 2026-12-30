@@ -29,6 +29,13 @@ export interface CellFormat {
    * the grid agree; an unlisted code displays as itself, e.g. `NZD 1,234.50`.
    */
   currency?: string;
+  /**
+   * A raw spreadsheet number-format code, used when there is no `displayFormat`:
+   * what holy-sheet's `read()` returns for a format in a file that no
+   * `displayFormat` describes, e.g. `#,##0.00 "kr"`. Setting a `displayFormat`
+   * replaces it. A code this package cannot render shows the plain value.
+   */
+  formatCode?: string;
   /** Background color (any CSS color value) */
   backgroundColor?: string;
   /** Font color (any CSS color value) */

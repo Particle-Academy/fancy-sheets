@@ -19,8 +19,11 @@
  *   point goes with them when nothing is left (`#.##` shows 5 as `5`).
  * - Times truncate to the second (a serial of 23:59:59.99 is `23:59:59`).
  *
+ * A currency in brackets (`[$NZ$-1409]`) shows its sign; colours are skipped.
+ *
  * Not supported: fractions (`# ?/?`), elapsed time (`[h]`), fractional seconds
- * and conditions or colours in brackets (brackets are skipped).
+ * and conditions in brackets. `isSupportedCode` says so for a code that came
+ * from a file, so the grid shows the value rather than a wrong rendering of it.
  */
 
 import { DAY_MS, dateOfSerial } from "./serial-date";
@@ -53,6 +56,77 @@ const CURRENCY_SYMBOLS: Record<string, string> = {
 export function currencySymbol(currency: string | undefined): string {
   const iso = (currency ?? "USD").toUpperCase();
   return CURRENCY_SYMBOLS[iso] ?? `${iso} `;
+}
+
+/** The longest number-format code a spreadsheet file can hold. */
+const MAX_CODE_LENGTH = 255;
+
+/** Index just past the literal, bracket or padding at `i`, or `i` when there is none there. */
+function skipLiteral(code: string, i: number): number {
+  const ch = code[i];
+  if (ch === "\\" || ch === "_" || ch === "*") return i + 2;
+  if (ch !== '"' && ch !== "[") return i;
+  const end = code.indexOf(ch === '"' ? '"' : "]", i + 1);
+  return end === -1 ? code.length : end + 1;
+}
+
+/**
+ * Whether `formatWithCode` renders a code as a spreadsheet does. False for the
+ * parts it does not model (fractions, elapsed time, conditions) and for a string
+ * too long to be a format code.
+ */
+export function isSupportedCode(code: string): boolean {
+  if (code === "" || code.length > MAX_CODE_LENGTH) return false;
+  let fraction = false;
+  let date = false;
+  for (let i = 0; i < code.length; ) {
+    const next = skipLiteral(code, i);
+    if (next > i) {
+      if (code[i] === "[" && /^\[(?:[<>=]|[hms]+\])/i.test(code.slice(i, next))) return false;
+      i = next;
+      continue;
+    }
+    if (code[i] === "/") fraction = true;
+    if (/[ymdhs]/i.test(code[i])) date = true;
+    i++;
+  }
+  return !fraction || date;
+}
+
+/** Where a section's number is: its integer placeholders end at `point`, its decimals at `end`. */
+function numberSpan(section: string): { point: number; end: number } | null {
+  let i = 0;
+  while (i < section.length && !"0#?".includes(section[i])) {
+    const next = skipLiteral(section, i);
+    i = next > i ? next : i + 1;
+  }
+  if (i >= section.length) return null;
+  while (i < section.length && "0#?,".includes(section[i])) i++;
+  const point = i;
+  if (section[i] === ".") {
+    i++;
+    while (i < section.length && "0#?".includes(section[i])) i++;
+  }
+  return { point, end: i };
+}
+
+/** Decimal places a number-format code shows. */
+export function decimalsOfCode(code: string): number {
+  const span = numberSpan(splitSections(code)[0]);
+  return span === null ? 0 : Math.max(0, span.end - span.point - 1);
+}
+
+/** The same code showing another number of decimal places, in every section. */
+export function codeWithDecimals(code: string, decimals: number): string {
+  const places = Math.max(0, Math.floor(decimals));
+  const next = splitSections(code)
+    .map((section) => {
+      const span = numberSpan(section);
+      if (span === null) return section;
+      return section.slice(0, span.point) + (places > 0 ? "." + "0".repeat(places) : "") + section.slice(span.end);
+    })
+    .join(";");
+  return next.length <= MAX_CODE_LENGTH ? next : code;
 }
 
 type Token =
@@ -123,6 +197,12 @@ function tokenize(section: string): Token[] {
       i++;
     } else if (ch === "[") {
       const end = section.indexOf("]", i + 1);
+      // `[$NZ$-1409]` is a currency sign with its locale: the sign is shown.
+      if (end !== -1 && section[i + 1] === "$") {
+        const text = section.slice(i + 2, end);
+        const dash = text.indexOf("-");
+        literal(dash === -1 ? text : text.slice(0, dash));
+      }
       i = end === -1 ? section.length : end;
     } else if (ch === "0" || ch === "#" || ch === "?") {
       tokens.push({ kind: "digit", ch });

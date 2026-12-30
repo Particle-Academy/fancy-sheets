@@ -149,6 +149,7 @@ interface CellFormat {
   displayFormat?: "auto" | "text" | "number" | "date" | "datetime" | "percentage" | "currency";
   decimals?: number;          // unset: number 0, currency 2, percentage 1
   currency?: string;          // ISO 4217 for "currency", default "USD"
+  formatCode?: string;        // raw number-format code, used when there is no displayFormat
   backgroundColor?: string;   // CSS color
   color?: string;              // font color
   fontSize?: number;           // px
@@ -174,6 +175,7 @@ LibreOffice after export:
 | `{ displayFormat: "number", decimals: 2 }` | `#,##0.00` | `1,250,000.50` |
 | `{ displayFormat: "currency" }` | `"$"#,##0.00;-"$"#,##0.00` | `$1,250,000.50` |
 | `{ displayFormat: "currency", currency: "EUR", decimals: 0 }` | `"€"#,##0;-"€"#,##0` | `€1,250,001` |
+| `{ formatCode: '#,##0.00 "kr"' }` | `#,##0.00 "kr"` | `1,250,000.50 kr` |
 | `{ displayFormat: "percentage" }` | `0.0%` | `125000050.0%` |
 | `{ displayFormat: "date" }` | `yyyy-mm-dd` | `5322-05-19` |
 
