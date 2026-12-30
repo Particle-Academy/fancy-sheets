@@ -19,6 +19,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `SECOND`, `TEXT`, arithmetic and comparisons take the date cells of a file,
   where they gave `#VALUE!` or false, and `DAY` gives the same day in every time
   zone. Nothing to do.
+- **Borders with a line style show.** holy-sheet returns a dashed, double or
+  thicker border as `{ style, color }`, and the grid drew none of them. If you
+  read `format.borderTop` and the other sides yourself, the type is now
+  `CellBorder`, a color or that object: handle both.
+- **`workbookFromRead` keeps the column widths of a file read by PHP** when they
+  start at the first column with none left out. They were ignored. Nothing to do.
 - `stringifyCSV` quotes a field that contains a carriage return. Part of such a
   field was lost when the file was read again. Nothing to do.
 - **`workbookFromRead` keeps the result a file stored for a formula**, as

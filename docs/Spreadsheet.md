@@ -153,10 +153,10 @@ interface CellFormat {
   backgroundColor?: string;   // CSS color
   color?: string;              // font color
   fontSize?: number;           // px
-  borderTop?: string;          // CSS color (renders 1px solid)
-  borderRight?: string;
-  borderBottom?: string;
-  borderLeft?: string;
+  borderTop?: CellBorder;      // a CSS color (1px solid), or { style, color }
+  borderRight?: CellBorder;    // style: thin, medium, thick, dashed, dotted, double
+  borderBottom?: CellBorder;
+  borderLeft?: CellBorder;
   className?: string;          // custom CSS class(es) on the cell element
 }
 ```

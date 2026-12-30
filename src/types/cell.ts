@@ -10,6 +10,15 @@ export type TextAlign = "left" | "center" | "right";
 /** Display format for cell values */
 export type CellDisplayFormat = "auto" | "text" | "number" | "date" | "datetime" | "percentage" | "currency";
 
+/**
+ * One border side: a color (a thin line), or what holy-sheet returns for any
+ * other line, a style and color. Without a color it takes the color of the text.
+ */
+export type CellBorder = string | {
+  style?: "thin" | "medium" | "thick" | "dashed" | "dotted" | "double";
+  color?: string;
+};
+
 /** Cell formatting */
 export interface CellFormat {
   bold?: boolean;
@@ -42,14 +51,14 @@ export interface CellFormat {
   color?: string;
   /** Font size in pixels */
   fontSize?: number;
-  /** Top border color (renders 1px solid) */
-  borderTop?: string;
-  /** Right border color */
-  borderRight?: string;
-  /** Bottom border color */
-  borderBottom?: string;
-  /** Left border color (renders 1px solid) */
-  borderLeft?: string;
+  /** Top border: a color (1px solid), or a line style and color */
+  borderTop?: CellBorder;
+  /** Right border */
+  borderRight?: CellBorder;
+  /** Bottom border */
+  borderBottom?: CellBorder;
+  /** Left border */
+  borderLeft?: CellBorder;
   /** Custom CSS class(es) applied to the cell element */
   className?: string;
 }

@@ -60,7 +60,10 @@ export function workbookFromRead(read: unknown): WorkbookData {
       id: `s${i}`,
       name: String(sheet.name ?? `Sheet${i + 1}`),
       cells,
-      columnWidths: (isObject(sheet.columnWidths) ? sheet.columnWidths : {}) as SheetData["columnWidths"],
+      // PHP writes widths for columns 0, 1, 2... as a JSON list.
+      columnWidths: (Array.isArray(sheet.columnWidths)
+        ? Object.fromEntries(sheet.columnWidths.entries())
+        : isObject(sheet.columnWidths) ? sheet.columnWidths : {}) as SheetData["columnWidths"],
       mergedRegions: (Array.isArray(sheet.mergedRegions) ? sheet.mergedRegions : []) as SheetData["mergedRegions"],
       columnFilters: {},
       frozenRows: Number(sheet.frozenRows ?? 0),

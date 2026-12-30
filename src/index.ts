@@ -14,7 +14,7 @@ export { workbookFromRead, isWorkbookRead } from "./utils/workbook-from-read";
 
 // Types
 export type {
-  CellAddress, CellValue, CellData, CellFormat, CellComment, CellHighlight, CellHighlightMap, TextAlign,
+  CellAddress, CellValue, CellData, CellFormat, CellBorder, CellComment, CellHighlight, CellHighlightMap, TextAlign,
   CellMap, ColumnWidths, MergedRegion, SheetData, WorkbookData,
   CellRange, SelectionState,
 } from "./types";

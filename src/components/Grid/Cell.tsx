@@ -4,6 +4,17 @@ import { useSpreadsheet } from "../Spreadsheet/Spreadsheet.context";
 import type { CellData } from "../../types/cell";
 import { formatCellValue } from "../../engine/cell-display";
 
+const BORDER_SIDES = ["borderTop", "borderRight", "borderBottom", "borderLeft"] as const;
+
+const BORDER_LINES = {
+  thin: { width: 1, style: "solid" },
+  medium: { width: 2, style: "solid" },
+  thick: { width: 3, style: "solid" },
+  dashed: { width: 1, style: "dashed" },
+  dotted: { width: 1, style: "dotted" },
+  double: { width: 3, style: "double" },
+} as const;
+
 const DEFAULT_COMMENT_COLOR = "#f59e0b";
 
 interface CellProps {
@@ -86,17 +97,14 @@ export const Cell = memo(function Cell({ address, row, col }: CellProps) {
   }
   if (cell?.format?.color) formatStyle.color = cell.format.color;
   if (cell?.format?.fontSize) formatStyle.fontSize = cell.format.fontSize;
-  if (cell?.format?.borderTop) {
-    formatStyle.borderTopWidth = 1;
-    formatStyle.borderTopStyle = "solid";
-    formatStyle.borderTopColor = cell.format.borderTop;
-  }
-  if (cell?.format?.borderRight) formatStyle.borderRightColor = cell.format.borderRight;
-  if (cell?.format?.borderBottom) formatStyle.borderBottomColor = cell.format.borderBottom;
-  if (cell?.format?.borderLeft) {
-    formatStyle.borderLeftWidth = 1;
-    formatStyle.borderLeftStyle = "solid";
-    formatStyle.borderLeftColor = cell.format.borderLeft;
+  for (const side of BORDER_SIDES) {
+    const border = cell?.format?.[side];
+    if (!border) continue;
+    const { style, color } = typeof border === "string" ? { style: undefined, color: border } : border;
+    const line = BORDER_LINES[style ?? "thin"] ?? BORDER_LINES.thin;
+    formatStyle[`${side}Width`] = line.width;
+    formatStyle[`${side}Style`] = line.style;
+    formatStyle[`${side}Color`] = color ?? "currentcolor";
   }
 
   // Comment indicator
