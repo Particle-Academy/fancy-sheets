@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Tests: the `spreadsheet/open-csv` and `spreadsheet/shown-number` rows of
+  fancy-conformance 0.75.0 run here (dev-only). No runtime change; nothing to do.
+
 ## [0.18.0] - 2026-12-30
 
 ### Fixed
