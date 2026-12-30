@@ -251,3 +251,22 @@ describe("one edit in a .csv", () => {
     expect(workbookToCSV(last)).toBe(csv.replace("id", "x"));
   });
 });
+
+describe("the focus after an edit", () => {
+  it.each(["Enter", "Tab", "Escape"])("goes back to the grid on %s", async (key) => {
+    const onChange = vi.fn();
+    mount(<SheetWorkbook defaultData={book({ A1: { value: "007" } })} onChange={onChange} rowCount={3} columnCount={3} />);
+    grid().focus();
+    await press(grid(), "Enter");
+    expect(document.activeElement).toBe(editor());
+    // Past the time in which the editor ignores a blur.
+    await act(async () => void (await new Promise((done) => setTimeout(done, 120))));
+    await press(editor(), key);
+    expect(editor()).toBeNull();
+    expect(document.activeElement).toBe(grid());
+
+    await press(document.activeElement!, "Enter");
+    expect(editor().value).toBe(key === "Escape" ? "007" : "");
+    expect(onChange).not.toHaveBeenCalled();
+  });
+});

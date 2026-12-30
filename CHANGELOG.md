@@ -23,6 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   soon as the component appeared, because the formulas were calculated then, so an
   app could not tell that nothing had changed, and `useSheetSync` saved every
   workbook it opened. See Changed below for what to do.
+- **The keyboard keeps working after a cell is edited.** Enter, Tab and Escape in
+  the cell editor left the focus on the page, so the next arrow key or typed value
+  did nothing until the grid was clicked. The focus goes back to the grid. Nothing
+  to do.
 - **Text that begins with `=` stays text.** A text cell `"=A1"` that was opened, or
   copied and pasted, became a formula, and was then saved as one. Nothing to do.
 - **Copy and paste inside the grid keeps what a cell holds.** The text `"12"` is

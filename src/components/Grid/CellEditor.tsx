@@ -34,18 +34,26 @@ export function CellEditor() {
   const { col } = parseAddress(editingCell);
   const width = getColumnWidth(col);
 
+  // The input goes away with the edit. Without this the focus falls to the page,
+  // and the next arrow key, Enter or typed value reaches nothing.
+  const backToGrid = () =>
+    inputRef.current?.closest<HTMLElement>("[data-fancy-sheets-grid]")?.focus({ preventScroll: true });
+
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter") {
       e.preventDefault();
       confirmEdit();
+      backToGrid();
     } else if (e.key === "Escape") {
       // Load-bearing: a full-screen workbook leaves on an Escape nobody has
       // handled. This one cancels the edit and must do nothing else.
       e.preventDefault();
       cancelEdit();
+      backToGrid();
     } else if (e.key === "Tab") {
       e.preventDefault();
       confirmEdit();
+      backToGrid();
     }
   };
 
