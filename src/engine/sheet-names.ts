@@ -6,6 +6,9 @@ import type { SheetData } from "../types/sheet";
  */
 const key = (name: string): string => name.toLowerCase();
 
+/** Whether two names mean one sheet. */
+export const sameSheetName = (a: string, b: string): boolean => a === b || key(a) === key(b);
+
 /** The first free "Sheet N". */
 export function freeSheetName(taken: Iterable<string>, prefix = "Sheet "): string {
   const used = new Set([...taken].map(key));

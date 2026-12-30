@@ -12,6 +12,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Formulas follow a sheet that is renamed.** They kept the old name, so
+  `=Two!A1*2` became `#VALUE!` and `=SUM(Two!A1:A2)` became 0. Renaming a sheet
+  changes every reference to it, in the formulas of all sheets and in what your app
+  keeps on the workbook or its sheets (chart ranges, dropdown sources, defined
+  names). Text in double quotes stays as it is. Nothing to do; a workbook in which a
+  sheet was renamed by an earlier version still names the old one.
+- **Quoted sheet names work.** `='Two'!A1*2` gave nothing and `=SUM('Two B'!A1:A3)`
+  gave `#ERROR!`. A name in quotes is read now, with a doubled apostrophe as one,
+  and so are names with accents or other letters, names in another letter case, and
+  `$A$1`. Nothing to do.
+- **A double quote inside text is written twice**, as in spreadsheet applications:
+  `"say ""hi"""`. It ended the text. A backslash in text is a backslash. What to do:
+  a formula that wrote a quote as a backslash and a quote needs two quotes instead.
 - **Every sheet has a name of its own.** Adding a sheet takes the first free number
   (with "Sheet 1" and "Sheet 3" it added a second "Sheet 3"), renaming one to a name
   another sheet has, in any letter case, or to nothing keeps the old name and the
@@ -26,6 +39,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **BREAKING (in a minor): a reference to a sheet that is gone is `#REF!`.** A total
+  of a missing sheet was 0, which looks real. Removing a sheet turns the references
+  to it into `#REF!`, so a sheet added later under that name is not read by mistake.
+  What to do: nothing, unless you relied on the 0. Then use
+  `IFERROR(SUM(Two!A1:A2), 0)`.
+- **BREAKING (in a minor): arithmetic gives the error of the cell it reads.** `=A2+1`
+  with `#NAME?` in A2 gave `#VALUE!` and gives `#NAME?` now, as in spreadsheet
+  applications. Joining text with `&` and comparing do the same. What to do: if you
+  look for `#VALUE!` in results, look for the other errors too (`ISERROR` and
+  `IFERROR` take all of them).
+- **Adding, renaming and removing a sheet can be undone**, each as one step. Undoing
+  an edit made before a sheet was added took that sheet along. Nothing to do.
 - **BREAKING (in a minor): totals count dates.** `SUM`, `AVERAGE`, `MIN`, `MAX`,
   `COUNT`, `MEDIAN`, `PRODUCT`, the `...IF` and `...IFS` functions and the
   rounding functions take a date cell of a file as its serial number, as

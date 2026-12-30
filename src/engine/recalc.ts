@@ -79,9 +79,8 @@ export function recalculateSheet(sheet: SheetData, allSheets?: SheetData[]): She
   };
 
   const getSheetRangeValues = (sheetName: string, startAddr: string, endAddr: string): CellValue[] => {
-    if (!allSheets) return [];
-    const target = sheetNamed(allSheets, sheetName);
-    if (!target) return [];
+    const target = allSheets && sheetNamed(allSheets, sheetName);
+    if (!target) return ["#REF!"];
     const addresses = expandRange(startAddr, endAddr);
     return addresses.map((a) => {
       const c = target.cells[a];
@@ -103,7 +102,7 @@ export function recalculateSheet(sheet: SheetData, allSheets?: SheetData[]): She
     },
     getSheetRangeValues: (name: string, start: string, end: string): CellValue[] => {
       const target = allSheets && sheetNamed(allSheets, name);
-      return target ? expandRange(start, end).map((a) => numericValueOf(target.cells[a], target.cells, allSheets)) : [];
+      return target ? expandRange(start, end).map((a) => numericValueOf(target.cells[a], target.cells, allSheets)) : ["#REF!"];
     },
   };
 

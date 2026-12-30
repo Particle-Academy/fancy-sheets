@@ -26,6 +26,26 @@ function isEqual(left: CellValue, right: CellValue): boolean {
   return left === right;
 }
 
+const ERRORS: ReadonlySet<CellValue> = new Set(["#REF!", "#N/A", "#VALUE!", "#DIV/0!", "#NAME?", "#NUM!", "#NULL!", "#CIRC!", "#ERROR!"]);
+
+/** Functions that ask whether a value is an error, or give another one for it. */
+const TAKES_ERRORS = /^(?:IS[A-Z]+|IFERROR|IFNA|TYPE)$/;
+/** Functions that return one of their arguments: only the one that decides counts. */
+const CHOOSES = new Set(["IF", "IFBLANK", "SWITCH", "CHOOSE"]);
+/** Functions that look through cells: an error in one of the cells is not the result. */
+const LOOKS_THROUGH = /^(?:COUNT|[A-Z]+IFS?|[VH]LOOKUP|INDEX|MATCH|ROWS?|COLUMNS?)$/;
+
+/**
+ * Whether an argument refers to a sheet or a cell that is gone, which makes the
+ * result `#REF!`. Passed over, as text is, it left a total that looks real.
+ */
+function hasLostReference(name: string, args: CellValue[][]): boolean {
+  if (TAKES_ERRORS.test(name)) return false;
+  if (CHOOSES.has(name)) return args[0]?.[0] === "#REF!";
+  if (LOOKS_THROUGH.test(name)) return args.some((arg) => arg.length === 1 && arg[0] === "#REF!");
+  return args.some((arg) => arg.includes("#REF!"));
+}
+
 export type CellValueGetter = (address: string) => CellValue;
 export type RangeValueGetter = (start: string, end: string) => CellValue[];
 export type SheetCellValueGetter = (sheetName: string, address: string) => CellValue;
@@ -94,6 +114,8 @@ export function evaluateAST(
         return [entry.dates === "values" && typeof val === "string" ? (serialOfIso(val) ?? val) : val];
       });
 
+      if (hasLostReference(node.name.toUpperCase(), argValues)) return "#REF!";
+
       try {
         return entry.fn(argValues);
       } catch {
@@ -104,6 +126,10 @@ export function evaluateAST(
     case "binaryOp": {
       const left = evaluateAST(node.left, getCellValue, getRangeValues, ctx);
       const right = evaluateAST(node.right, getCellValue, getRangeValues, ctx);
+
+      // An error is the result, whatever is done with it.
+      if (ERRORS.has(left)) return left;
+      if (ERRORS.has(right)) return right;
 
       const lNum = toNumber(left);
       const rNum = toNumber(right);
@@ -127,6 +153,7 @@ export function evaluateAST(
 
     case "unaryOp": {
       const operand = evaluateAST(node.operand, getCellValue, getRangeValues, ctx);
+      if (ERRORS.has(operand)) return operand;
       const num = toNumber(operand);
       if (isNaN(num)) return "#VALUE!";
       return node.operator === "-" ? -num : num;

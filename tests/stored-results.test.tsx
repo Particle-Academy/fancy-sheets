@@ -49,7 +49,8 @@ describe("a formula's stored result", () => {
     expect(cells.A2.computedValue).toBe("#NAME?");
     expect(cells.A3.computedValue).toBe("#ERROR!");
     expect(cells.A4.computedValue).toBe("#CIRC!");
-    expect(cells.A5.computedValue).toBe("#VALUE!");
+    // The error of the cell it reads, as in a spreadsheet application.
+    expect(cells.A5.computedValue).toBe("#NAME?");
   });
 
   it("is not what the grid shows when the formula cannot be computed here", () => {

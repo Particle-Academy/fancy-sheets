@@ -31,6 +31,9 @@ The engine evaluates Excel/Sheets-style formulas entered with a leading `=`. Par
 | `#DIV/0!` | Division by zero |
 | `#NAME?` | Unknown function |
 | `#CIRC!` | Circular reference |
+| `#REF!` | A sheet that is not in the workbook, or was removed |
+
+Arithmetic on a cell with an error gives that same error, and so does a function that uses a missing sheet.
 
 ## Reference Forms
 
@@ -38,6 +41,10 @@ The engine evaluates Excel/Sheets-style formulas entered with a leading `=`. Par
 - `A1:B5` — range
 - `Sheet2!A1` — cell on another sheet
 - `Sheet2!A1:B5` — range on another sheet
+- `'Q3 totals'!A1` — a sheet name with a space or a sign is in quotes; an apostrophe in it is written twice (`'O''Brien'!A1`)
+- `$A$1`, `A$1:$B5` — the same cells as without `$`
+
+Sheet names match in any letter case. When a sheet is renamed, every formula that names it follows. When a sheet is removed, the references to it become `#REF!`, and so do the results. Text in double quotes is never changed; a double quote inside it is written twice (`"say ""hi"""`).
 
 ## Built-in Functions (80+)
 

@@ -594,7 +594,7 @@ Key properties:
 | `setCellFormat(addrs[], fmt)` | Apply formatting |
 | `navigate(dir, extend?)` | Move active cell |
 | `startEdit / confirmEdit / cancelEdit` | Edit lifecycle |
-| `addSheet / renameSheet / deleteSheet / setActiveSheet` | Sheet management |
+| `addSheet / renameSheet / deleteSheet / setActiveSheet` | Sheet management. Adding, renaming and deleting are one undo step each. Renaming changes every formula that names the sheet, and deleting turns those references into `#REF!`. References in fields of your own on the workbook or its sheets change too, such as a chart's `'Data'!B1:B2` |
 | `setFrozenRows(n) / setFrozenCols(n)` | Freeze controls |
 | `undo / redo / canUndo / canRedo` | History (50-step) |
 

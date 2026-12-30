@@ -5,6 +5,7 @@ import type { SelectionState, CellRange } from "../types/selection";
 import { createEmptyWorkbook, createEmptySheet } from "../types/sheet";
 import { parseAddress, toAddress } from "../engine/cell-utils";
 import { freeSheetName, sheetNameProblem } from "../engine/sheet-names";
+import { removeSheetFrom, renameSheetIn } from "../engine/sheet-references";
 import { recalculateWorkbook } from "../engine/recalc";
 import { mergeCellFormat } from "../engine/cell-format";
 import { cellEditText, parseCellInput } from "../engine/cell-input";
@@ -283,36 +284,37 @@ function reducer(state: SpreadsheetState, action: Action): SpreadsheetState {
       const sheet = createEmptySheet(id, freeSheetName(sheets.map((s) => s.name)));
       return {
         ...state,
+        // A step of its own: undoing a rename before it must not take the sheet too.
+        ...pushUndo(state),
         workbook: {
+          ...state.workbook,
           sheets: [...state.workbook.sheets, sheet],
           activeSheetId: id,
         },
       };
     }
 
-    case "RENAME_SHEET":
+    case "RENAME_SHEET": {
       if (state.workbook.sheets.find((s) => s.id === action.sheetId)?.name === action.name) return state;
       // A formula could not tell two sheets of one name apart: the old name stays.
       if (sheetNameProblem(state.workbook.sheets, action.sheetId, action.name) !== null) return state;
+      // A formula still being typed names the sheet too.
+      const committed = commitEdit(state);
       return {
-        ...state,
-        workbook: {
-          ...state.workbook,
-          sheets: state.workbook.sheets.map((s) =>
-            s.id === action.sheetId ? { ...s, name: action.name } : s,
-          ),
-        },
+        ...committed,
+        workbook: recalculateWorkbook(renameSheetIn(committed.workbook, action.sheetId, action.name)),
+        ...pushUndo(committed),
       };
+    }
 
     case "DELETE_SHEET": {
-      if (state.workbook.sheets.length <= 1) return state;
-      const remaining = state.workbook.sheets.filter((s) => s.id !== action.sheetId);
-      const activeId = state.workbook.activeSheetId === action.sheetId
-        ? remaining[0].id
-        : state.workbook.activeSheetId;
+      const { sheets } = state.workbook;
+      if (sheets.length <= 1 || !sheets.some((s) => s.id === action.sheetId)) return state;
+      const committed = commitEdit(state);
       return {
-        ...state,
-        workbook: { sheets: remaining, activeSheetId: activeId },
+        ...committed,
+        workbook: recalculateWorkbook(removeSheetFrom(committed.workbook, action.sheetId)),
+        ...pushUndo(committed),
       };
     }
 

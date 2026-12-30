@@ -49,7 +49,9 @@ bundle. Vendored source: `npx fancy-cli@latest add <slug>`.
 - **Headless engine** (no React, no DOM): `recalculateWorkbook`,
   `recalculateSheet`, `lexFormula`, `parseFormula`, `evaluateAST`.
 - **Formulas:** 80+ built in; add your own with `registerFunction`.
-  Cross-sheet references use `Sheet2!A1`.
+  Cross-sheet references use `Sheet2!A1`, or `'Q3 totals'!A1` for a name with a
+  space or a sign. To rename a sheet use `renameSheet(id, name)`: it changes the
+  formulas too. Changing `name` in `data` yourself does not.
 - **CSV:** `parseCSV`, `stringifyCSV`, `csvToWorkbook`, `workbookToCSV`.
 - **Agent bridge:** `@particle-academy/agent-integrations` ships
   `registerSheetsBridge` (subpath `/bridges/sheets`) so an agent can read and

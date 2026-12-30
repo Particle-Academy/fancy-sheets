@@ -146,14 +146,16 @@ export function parseFormula(tokens: FormulaToken[]): FormulaASTNode {
     // Cross-sheet cell reference (Sheet1!A1)
     if (t.type === "sheetCellRef") {
       advance();
-      const bangIdx = t.value.indexOf("!");
+      // The last one: a quoted sheet name can hold a "!" of its own.
+      const bangIdx = t.value.lastIndexOf("!");
       return { type: "sheetCellRef", sheet: t.value.slice(0, bangIdx), address: t.value.slice(bangIdx + 1).toUpperCase() };
     }
 
     // Cross-sheet range reference (Sheet1!A1:B5)
     if (t.type === "sheetRangeRef") {
       advance();
-      const bangIdx = t.value.indexOf("!");
+      // The last one: a quoted sheet name can hold a "!" of its own.
+      const bangIdx = t.value.lastIndexOf("!");
       const sheetName = t.value.slice(0, bangIdx);
       const rangePart = t.value.slice(bangIdx + 1);
       const parts = rangePart.split(":");

@@ -6,6 +6,7 @@ import { lexFormula } from "./formula/lexer";
 import { parseFormula } from "./formula/parser";
 import { dateKindOfCode } from "./number-format";
 import { serialOfIso } from "./serial-date";
+import { sameSheetName } from "./sheet-names";
 
 /** How a date is shown: what a formula that returns someone else's date takes over. */
 export type DateFormat = Pick<CellFormat, "displayFormat" | "formatCode">;
@@ -105,8 +106,9 @@ function firstFormat(args: FormulaASTNode[], cells: CellMap, sheets: SheetData[]
   return null;
 }
 
+/** The sheet a formula means by a name, in any letter case. Its id does too, when no sheet has that name. */
 export function sheetNamed(sheets: SheetData[], name: string): SheetData | undefined {
-  return sheets.find((s) => s.name === name || s.id === name);
+  return sheets.find((s) => s.name === name) ?? sheets.find((s) => sameSheetName(s.name, name)) ?? sheets.find((s) => s.id === name);
 }
 
 /** A cell's value for a function that adds, counts or compares numbers: a date is its serial. */
