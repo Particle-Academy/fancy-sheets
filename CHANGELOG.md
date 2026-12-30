@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `SECOND`, `TEXT`, arithmetic and comparisons take the date cells of a file,
   where they gave `#VALUE!` or false, and `DAY` gives the same day in every time
   zone. Nothing to do.
+- `stringifyCSV` quotes a field that contains a carriage return. Part of such a
+  field was lost when the file was read again. Nothing to do.
 - **Opening a cell and leaving it unchanged no longer changes it**, however the
   edit ends: Enter, Tab, a click elsewhere, another sheet's tab or the formula
   bar. A text cell `"007"` that was only opened became the number 7, and
@@ -41,6 +43,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **BREAKING (in a minor): `TRUE` and `FALSE`, in any case, give true and
   false.** They were kept as text. **What to do:** format the cell as text first
   if you want the word.
+- **BREAKING (in a minor): `csvToWorkbook` keeps a field as text unless the
+  number it becomes is written the same way.** Ids such as `007`, a twenty-digit
+  number or `12E5` were changed by opening the file, and saving it wrote the
+  changed value. `3.00` is still a number and now has `format.decimals: 2`, so it
+  shows and saves as `3.00`. **What to do:** if you compute with fields such as
+  `1e5`, `.5` or `+5`, convert them yourself; `SUM` and arithmetic still read
+  them as numbers.
+- `workbookToCSV` writes true and false as `TRUE` and `FALSE`, as the grid and
+  holy-sheet do, and very large and very small numbers in full rather than with
+  an exponent. Nothing to do unless you look for `true` in the text.
 - **A cell that holds text goes on holding text.** In a cell formatted as text
   everything but a formula stays as typed, and so it does in a cell that already
   held a number as text: `"007"` edited to `0078` is still text. To type a number

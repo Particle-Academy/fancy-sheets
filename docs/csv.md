@@ -50,7 +50,11 @@ const csv = workbookToCSV(workbook);
 downloadFile(csv, "export.csv", "text/csv");
 ```
 
-`workbookToCSV` concatenates all sheets separated by a blank line and `# <sheet name>` header lines. For single-sheet export, slice the returned string or pre-filter the workbook to one sheet.
+Opening a file and saving it gives the same fields back. A field becomes a number only when that number is written the same way: `12`, `-0.25`, and `3.00`, which is 3 with `format.decimals: 2`. Anything else stays text: `007`, `+15550100`, whole numbers over 15 digits, `1e5`, `.5`, `TRUE` and dates.
+
+`workbookToCSV(workbook, sheetId?)` writes one sheet, the active one by default. Formula cells write their computed value.
+
+Text that begins with `=`, `+`, `-` or `@` is written as it is, so that a saved file is unchanged. A spreadsheet application may run such text as a formula: if other people open the file and the text is not yours, use holy-sheet's CSV export, which escapes it.
 
 ## Example: File Upload
 

@@ -45,9 +45,8 @@ const text = stringifyCSV(rows);     // 'a,b\n1,2'
 
 - **Quoting & escaping** are handled — fields containing commas, quotes, or
   newlines are round-tripped via standard `"…"` quoting with `""` escaping.
-- **Everything is a string on import.** `csvToWorkbook` does not infer numeric
-  types; cells hold the raw text. Coerce in your own adapter if you need numbers
-  (or let formulas referencing them do the coercion).
+- **A field becomes a number only when nothing is lost.** `12` and `3.00` do;
+  `007`, long ids, `1e5`, `TRUE` and dates stay text. See `docs/csv.md`.
 - **One sheet per CSV.** CSV has no notion of multiple sheets — `csvToWorkbook`
   produces a single-sheet workbook, and `workbookToCSV` serializes one sheet at a
   time. Loop over `wb.sheets` and concatenate if you need a multi-tab export.
