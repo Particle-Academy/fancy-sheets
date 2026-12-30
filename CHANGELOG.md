@@ -21,6 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   zone. Nothing to do.
 - `stringifyCSV` quotes a field that contains a carriage return. Part of such a
   field was lost when the file was read again. Nothing to do.
+- **`workbookFromRead` keeps the result a file stored for a formula**, as
+  `computedValue`. Code that reads or exports the workbook without calculating it
+  has the result now. The grid still calculates every formula itself, and one it
+  cannot compute shows its error, not the stored result. Nothing to do.
+- **References through several sheets give their result.** A cell that read a
+  later sheet that read a later one showed `#REF!`. Nothing to do.
 - **Opening a cell and leaving it unchanged no longer changes it**, however the
   edit ends: Enter, Tab, a click elsewhere, another sheet's tab or the formula
   bar. A text cell `"007"` that was only opened became the number 7, and

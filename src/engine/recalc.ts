@@ -18,13 +18,28 @@ export function recalculateWorkbook(workbook: WorkbookData): WorkbookData {
   for (const sheet of workbook.sheets) {
     recalculated.push(recalculateSheet(sheet, recalculated));
   }
-  // Second pass: recalculate again with ALL sheets computed
-  // (handles reverse-order cross-sheet refs like Sheet1 referencing Sheet3)
-  const finalSheets: SheetData[] = [];
-  for (const sheet of recalculated) {
-    finalSheets.push(recalculateSheet(sheet, recalculated));
+  // Then again with ALL sheets computed, for references to a later sheet, until
+  // nothing changes: a summary that reads a sheet that reads a sheet needs one
+  // pass for each step. The limit is for sheets that refer to each other in a
+  // circle, and for results that are new every time (NOW, RAND).
+  let sheets = recalculated;
+  for (let pass = 0; pass < (sheets.length > 1 ? MAX_PASSES : 1); pass++) {
+    const next = sheets.map((sheet) => recalculateSheet(sheet, sheets));
+    const settled = next.every((sheet, i) => sameResults(sheet, sheets[i]));
+    sheets = next;
+    if (settled) break;
   }
-  return { ...workbook, sheets: finalSheets };
+  return { ...workbook, sheets };
+}
+
+const MAX_PASSES = 10;
+
+function sameResults(a: SheetData, b: SheetData): boolean {
+  if (a === b) return true;
+  for (const addr in a.cells) {
+    if (a.cells[addr] !== b.cells[addr] && !Object.is(a.cells[addr].computedValue, b.cells[addr]?.computedValue)) return false;
+  }
+  return true;
 }
 
 /**

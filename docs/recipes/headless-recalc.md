@@ -22,7 +22,7 @@ computed.sheets[0].cells.B1.computedValue; // 60
 ```
 
 `recalculateWorkbook` returns a **new** workbook (inputs are not mutated), runs a
-two-pass sweep so cross-sheet references resolve in any order, topologically
+repeated sweep so cross-sheet references resolve in any order, topologically
 orders dependent cells, and marks circular references `#CIRC!` / runtime failures
 `#ERROR!`.
 

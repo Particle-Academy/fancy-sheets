@@ -20,7 +20,13 @@ function toCell(cell: unknown): CellData {
   if (!isObject(cell)) return { value: cell } as CellData;
 
   const out: Json = { value: cell.value ?? null };
-  if (typeof cell.formula === "string") out.formula = cell.formula;
+  if (typeof cell.formula === "string") {
+    out.formula = cell.formula;
+    // The result the file stored. The grid calculates every formula itself and
+    // replaces it; without a calculation it is the only result there is.
+    const stored = cell.computedValue;
+    if (typeof stored === "number" || typeof stored === "string" || typeof stored === "boolean") out.computedValue = stored;
+  }
   if (isObject(cell.format)) out.format = toFormat(cell.format);
   if (isObject(cell.comment)) out.comment = cell.comment;
 
@@ -32,8 +38,8 @@ function toCell(cell: unknown): CellData {
  * package's `WorkbookData`, for `SheetWorkbook`.
  *
  * The two share a cell model on purpose: holy-sheet's `format` IS this
- * package's `CellFormat`. So every cell field crosses -- value, formula, format,
- * comment -- rather than a chosen few. The version this replaces (in the lab)
+ * package's `CellFormat`. So every cell field crosses -- value, formula and its
+ * stored result, format, comment -- rather than a chosen few. The version this replaces (in the lab)
  * kept value and formula only, and a cell the file formats as "$1,250,000.50"
  * showed as 1250000.5: the reader had recovered the format and the mapping
  * threw it away, which made a working reader look broken.
