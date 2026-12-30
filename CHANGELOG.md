@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-30
+
 ### Fixed
 
 - **Formulas follow a sheet that is renamed.** They kept the old name, so
