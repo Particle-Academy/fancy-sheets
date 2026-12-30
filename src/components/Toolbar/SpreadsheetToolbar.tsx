@@ -3,6 +3,7 @@ import { Button, Select, cn } from "@particle-academy/react-fancy";
 import { useSpreadsheet } from "../Spreadsheet/Spreadsheet.context";
 import { SpreadsheetFullScreenToggle } from "../Spreadsheet/SpreadsheetFullScreenToggle";
 import { defaultDecimals } from "../../engine/cell-display";
+import { cellEditText } from "../../engine/cell-input";
 import { currencySymbol, decimalsOfCode } from "../../engine/number-format";
 
 /** Toolbar button groups that can be toggled on/off */
@@ -94,11 +95,7 @@ function DefaultToolbar({ extra, buttons }: { extra?: React.ReactNode; buttons: 
 
   const formulaBarValue = editingCell
     ? editValue
-    : cell?.formula
-      ? "=" + cell.formula
-      : cell?.value != null
-        ? String(cell.value)
-        : "";
+    : cellEditText(cell);
 
   const divider = <div className="mx-1 h-4 w-px bg-[color:var(--fancy-border,var(--color-zinc-200))] dark:bg-[color:var(--fancy-border-dark,var(--color-zinc-700))]" />;
 

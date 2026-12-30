@@ -590,7 +590,7 @@ Key properties:
 | `workbook` | Current WorkbookData |
 | `activeSheet` | Currently displayed SheetData |
 | `selection` | `{ activeCell, ranges }` |
-| `setCellValue(addr, val)` | Update a single cell |
+| `setCellValue(addr, val)` | Enter text into a cell, as typing it does: `12` gives a number, `TRUE` true, `=A1` a formula; `007`, `+15550100` and whole numbers over 15 digits stay text, and so does everything but a formula in a cell formatted as `text`. The text the cell already has changes nothing |
 | `setCellFormat(addrs[], fmt)` | Apply formatting |
 | `navigate(dir, extend?)` | Move active cell |
 | `startEdit / confirmEdit / cancelEdit` | Edit lifecycle |

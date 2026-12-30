@@ -10,6 +10,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Opening a cell and leaving it unchanged no longer changes it**, however the
+  edit ends: Enter, Tab, a click elsewhere, another sheet's tab or the formula
+  bar. A text cell `"007"` that was only opened became the number 7, and
+  `"TRUE"`, `"1e5"`, `" 12 "` and long ids changed in the same way; true and
+  false became text. Nothing is added to the undo history either, `onChange` is
+  not called, and an empty cell stays absent. Nothing to do.
+- **Text typed into a cell is kept when another cell is clicked** or
+  `setSelection`, `navigate` or `setActiveSheet` is called. It was thrown away.
+  Escape still cancels.
+
+### Changed
+
+- **BREAKING (in a minor): typing, pasting and `setCellValue` turn text into a
+  number only when the number says the same thing.** These stay text now:
+  numbers with leading zeros (`007`), with a leading plus (`+15550100`), whole
+  numbers over 15 digits, `0x10`, `0b11`, `Infinity` and `1e999`. `12`, `-3.5`,
+  `.5`, `1e5` and `" 12 "` still give numbers. **What to do:** nothing in most
+  apps. If you pass such text to `setCellValue` and want a number, convert it
+  first and pass the plain digits.
+- **BREAKING (in a minor): `TRUE` and `FALSE`, in any case, give true and
+  false.** They were kept as text. **What to do:** format the cell as text first
+  if you want the word.
+- **A cell that holds text goes on holding text.** In a cell formatted as text
+  everything but a formula stays as typed, and so it does in a cell that already
+  held a number as text: `"007"` edited to `0078` is still text. To type a number
+  into such a cell, clear it first, or change its format from text. Nothing else
+  to do.
+- **`setCellValue` with the text a cell already shows in the editor does
+  nothing.** It used to add an undo step. Nothing to do.
+
 ## [0.16.0] - 2026-12-30
 
 ### Added

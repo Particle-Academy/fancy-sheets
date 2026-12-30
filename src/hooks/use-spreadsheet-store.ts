@@ -6,6 +6,7 @@ import { createEmptyWorkbook, createEmptySheet } from "../types/sheet";
 import { parseAddress, toAddress } from "../engine/cell-utils";
 import { recalculateWorkbook } from "../engine/recalc";
 import { mergeCellFormat } from "../engine/cell-format";
+import { cellEditText, parseCellInput } from "../engine/cell-input";
 
 // ---------------------------------------------------------------------------
 // State
@@ -16,6 +17,8 @@ export interface SpreadsheetState {
   selection: SelectionState;
   editingCell: string | null;
   editValue: string;
+  /** The text the edit opened with, or null when it was opened by typing over the cell. */
+  editInitial: string | null;
   undoStack: WorkbookData[];
   redoStack: WorkbookData[];
 }
@@ -27,6 +30,7 @@ function createInitialState(data?: WorkbookData): SpreadsheetState {
     selection: { activeCell: "A1", ranges: [{ start: "A1", end: "A1" }] },
     editingCell: null,
     editValue: "",
+    editInitial: null,
     undoStack: [],
     redoStack: [],
   };
@@ -82,11 +86,18 @@ function pushUndo(state: SpreadsheetState): { undoStack: WorkbookData[]; redoSta
   return { undoStack: stack, redoStack: [] };
 }
 
-function getCellDisplayValue(cell: CellData | undefined): string {
-  if (!cell) return "";
-  if (cell.computedValue !== undefined) return String(cell.computedValue);
-  if (cell.value === null) return "";
-  return String(cell.value);
+/**
+ * Puts what an open edit holds into its cell and closes it. An edit left as it
+ * was opened changes nothing, also when the cell was changed by someone else in
+ * the meantime.
+ */
+function commitEdit(state: SpreadsheetState): SpreadsheetState {
+  if (!state.editingCell) return state;
+  const next =
+    state.editValue === state.editInitial
+      ? state
+      : reducer(state, { type: "SET_CELL_VALUE", address: state.editingCell, value: state.editValue });
+  return { ...next, editingCell: null, editValue: "", editInitial: null };
 }
 
 // ---------------------------------------------------------------------------
@@ -96,15 +107,15 @@ function getCellDisplayValue(cell: CellData | undefined): string {
 function reducer(state: SpreadsheetState, action: Action): SpreadsheetState {
   switch (action.type) {
     case "SET_CELL_VALUE": {
+      const existing = getActiveSheet(state).cells[action.address];
+      // The text the cell already stands for is not a change, and not an undo step:
+      // text "007" given back as "007" stays the text it is.
+      if (action.value === cellEditText(existing)) return state;
+
       const history = pushUndo(state);
-      const isFormula = action.value.startsWith("=");
-      const cellData: CellData = isFormula
-        ? { value: action.value, formula: action.value.slice(1), computedValue: null }
-        : { value: isNaN(Number(action.value)) || action.value === "" ? action.value : Number(action.value) };
+      const cellData: CellData = parseCellInput(action.value, existing);
 
       // Preserve existing format and meta
-      const sheet = getActiveSheet(state);
-      const existing = sheet.cells[action.address];
       if (existing?.format) cellData.format = existing.format;
       if (existing?.meta) cellData.meta = existing.meta;
       if (existing?.comment) cellData.comment = existing.comment;
@@ -132,13 +143,14 @@ function reducer(state: SpreadsheetState, action: Action): SpreadsheetState {
     }
 
     case "SET_SELECTION":
+      // Clicking another cell keeps what was typed. The editor's own blur comes
+      // too late: the edit is closed by then.
       return {
-        ...state,
+        ...commitEdit(state),
         selection: {
           activeCell: action.cell,
           ranges: [{ start: action.cell, end: action.cell }],
         },
-        editingCell: null,
       };
 
     case "EXTEND_SELECTION":
@@ -195,17 +207,21 @@ function reducer(state: SpreadsheetState, action: Action): SpreadsheetState {
         };
       }
       return {
-        ...state,
+        ...commitEdit(state),
         selection: { activeCell: newAddr, ranges: [{ start: newAddr, end: newAddr }] },
-        editingCell: null,
       };
     }
 
     case "START_EDIT": {
       const sheet = getActiveSheet(state);
       const cell = sheet.cells[state.selection.activeCell];
-      const initialValue = action.value ?? (cell?.formula ? "=" + cell.formula : getCellDisplayValue(cell));
-      return { ...state, editingCell: state.selection.activeCell, editValue: initialValue };
+      const text = cellEditText(cell);
+      return {
+        ...state,
+        editingCell: state.selection.activeCell,
+        editValue: action.value ?? text,
+        editInitial: action.value === undefined ? text : null,
+      };
     }
 
     case "UPDATE_EDIT":
@@ -213,20 +229,17 @@ function reducer(state: SpreadsheetState, action: Action): SpreadsheetState {
 
     case "CONFIRM_EDIT": {
       if (!state.editingCell) return state;
-      const newState = reducer(state, { type: "SET_CELL_VALUE", address: state.editingCell, value: state.editValue });
       // Move down after confirm
       const { row, col } = parseAddress(state.editingCell);
       const nextAddr = toAddress(row + 1, col);
       return {
-        ...newState,
-        editingCell: null,
-        editValue: "",
+        ...commitEdit(state),
         selection: { activeCell: nextAddr, ranges: [{ start: nextAddr, end: nextAddr }] },
       };
     }
 
     case "CANCEL_EDIT":
-      return { ...state, editingCell: null, editValue: "" };
+      return { ...state, editingCell: null, editValue: "", editInitial: null };
 
     case "RESIZE_COLUMN": {
       const workbook = updateActiveSheet(state, (s) => ({
@@ -272,13 +285,14 @@ function reducer(state: SpreadsheetState, action: Action): SpreadsheetState {
       };
     }
 
-    case "SET_ACTIVE_SHEET":
+    case "SET_ACTIVE_SHEET": {
+      const committed = commitEdit(state);
       return {
-        ...state,
-        workbook: { ...state.workbook, activeSheetId: action.sheetId },
+        ...committed,
+        workbook: { ...committed.workbook, activeSheetId: action.sheetId },
         selection: { activeCell: "A1", ranges: [{ start: "A1", end: "A1" }] },
-        editingCell: null,
       };
+    }
 
     case "SET_FROZEN_ROWS": {
       const workbook = updateActiveSheet(state, (s) => ({
