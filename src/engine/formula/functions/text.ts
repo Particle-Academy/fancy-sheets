@@ -1,5 +1,6 @@
 import { registerFunction } from "./registry";
 import { formatWithCode } from "../../number-format";
+import { serialOfIso } from "../../serial-date";
 
 registerFunction("UPPER", (args) => {
   const val = args.flat()[0];
@@ -120,7 +121,7 @@ registerFunction("TEXT", (args) => {
   const val = flat[0];
   const fmt = flat[1] != null ? String(flat[1]) : "";
   if (val == null) return "";
-  const num = Number(val);
+  const num = (typeof val === "string" ? serialOfIso(val) : null) ?? Number(val);
   if (isNaN(num)) return String(val);
   return formatWithCode(num, fmt) ?? "#VALUE!";
 });

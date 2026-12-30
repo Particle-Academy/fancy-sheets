@@ -1,5 +1,6 @@
 import type { CellData, CellFormat, CellValue } from "../types/cell";
 import { currencySymbol, formatWithCode, isSupportedCode } from "./number-format";
+import { serialOfIso } from "./serial-date";
 
 /** Decimal places a display format shows when the cell does not set `decimals`. */
 export function defaultDecimals(displayFormat: CellFormat["displayFormat"]): number | undefined {
@@ -73,9 +74,14 @@ function isDateFormula(formula: string | undefined): boolean {
 export function formatCellValue(val: CellValue | undefined, cell: CellData | undefined): string {
   if (val === null || val === undefined) return "";
   if (typeof val === "boolean") return val ? "TRUE" : "FALSE";
-  if (typeof val !== "number") return String(val);
-
   const fmt = cell?.format?.displayFormat;
+  if (typeof val !== "number") {
+    // A date cell of a file holds ISO text, with its time even where the format
+    // shows the day alone.
+    const serial = fmt === "date" || fmt === "datetime" ? serialOfIso(val) : null;
+    return (serial === null ? null : formatWithCode(serial, displayFormatCode(cell?.format)!)) ?? val;
+  }
+
   const hasCode = fmt === undefined && cell?.format?.formatCode !== undefined;
   if ((fmt === undefined || fmt === "auto") && !hasCode && isDateFormula(cell?.formula)) {
     return formatWithCode(val, val % 1 === 0 ? "yyyy-mm-dd" : "yyyy-mm-dd hh:mm:ss") ?? String(val);

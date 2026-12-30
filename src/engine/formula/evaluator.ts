@@ -1,6 +1,7 @@
 import type { FormulaASTNode } from "../../types/formula";
 import type { CellValue } from "../../types/cell";
 import { getFunction } from "./functions/registry";
+import { serialOfIso } from "../serial-date";
 import { parseAddress, toAddress } from "../cell-utils";
 
 // Import side-effect function registrations
@@ -11,6 +12,19 @@ import "./functions/conditional";
 import "./functions/lookup";
 import "./functions/datetime";
 import "./functions/info";
+
+/** A value as arithmetic and comparison see it: a date cell's ISO text is its serial. */
+function toNumber(value: CellValue): number {
+  if (typeof value === "number") return value;
+  return (typeof value === "string" ? serialOfIso(value) : null) ?? Number(value);
+}
+
+/** `=`: a date held as text equals the same date as a serial. */
+function isEqual(left: CellValue, right: CellValue): boolean {
+  if (typeof left === "number" && typeof right === "string") return left === serialOfIso(right);
+  if (typeof left === "string" && typeof right === "number") return serialOfIso(left) === right;
+  return left === right;
+}
 
 export type CellValueGetter = (address: string) => CellValue;
 export type RangeValueGetter = (start: string, end: string) => CellValue[];
@@ -84,8 +98,8 @@ export function evaluateAST(
       const left = evaluateAST(node.left, getCellValue, getRangeValues, ctx);
       const right = evaluateAST(node.right, getCellValue, getRangeValues, ctx);
 
-      const lNum = typeof left === "number" ? left : Number(left);
-      const rNum = typeof right === "number" ? right : Number(right);
+      const lNum = toNumber(left);
+      const rNum = toNumber(right);
 
       switch (node.operator) {
         case "+": return (isNaN(lNum) || isNaN(rNum)) ? "#VALUE!" : lNum + rNum;
@@ -94,8 +108,8 @@ export function evaluateAST(
         case "/": return rNum === 0 ? "#DIV/0!" : (isNaN(lNum) || isNaN(rNum)) ? "#VALUE!" : lNum / rNum;
         case "^": return (isNaN(lNum) || isNaN(rNum)) ? "#VALUE!" : Math.pow(lNum, rNum);
         case "&": return String(left ?? "") + String(right ?? "");
-        case "=": return left === right;
-        case "<>": return left !== right;
+        case "=": return isEqual(left, right);
+        case "<>": return !isEqual(left, right);
         case "<": return lNum < rNum;
         case ">": return lNum > rNum;
         case "<=": return lNum <= rNum;
@@ -106,7 +120,7 @@ export function evaluateAST(
 
     case "unaryOp": {
       const operand = evaluateAST(node.operand, getCellValue, getRangeValues, ctx);
-      const num = typeof operand === "number" ? operand : Number(operand);
+      const num = toNumber(operand);
       if (isNaN(num)) return "#VALUE!";
       return node.operator === "-" ? -num : num;
     }

@@ -1,9 +1,14 @@
 import { registerFunction } from "./registry";
-import { approxFloor, dateOfSerial, serialFromCivil, serialOfLocal, serialOfString } from "../../serial-date";
+import { approxFloor, dateOfSerial, serialFromCivil, serialOfIso, serialOfLocal, serialOfString } from "../../serial-date";
 
 // Serial dates are days since 1899-12-30; see engine/serial-date.ts for why all
 // of this is UTC arithmetic. Expectations in datetime.test.ts are what
 // LibreOffice 26.2 returned for the same formulas.
+
+/** The time functions take a date cell's ISO text as well as a number. */
+function toTime(val: unknown): number {
+  return (typeof val === "string" ? serialOfIso(val) : null) ?? Number(val);
+}
 
 function toSerial(val: unknown): number {
   if (typeof val === "number") return val;
@@ -54,19 +59,19 @@ registerFunction("DAY", (args) => {
 // HOUR and MINUTE floor and SECOND rounds, each on its own, which is how
 // LibreOffice answers: 23:59:59.99 is HOUR 23, MINUTE 59, SECOND 0.
 registerFunction("HOUR", (args) => {
-  const val = Number(args.flat()[0]);
+  const val = toTime(args.flat()[0]);
   if (isNaN(val)) return "#VALUE!";
   return approxFloor(fractionOf(val) * 24);
 });
 
 registerFunction("MINUTE", (args) => {
-  const val = Number(args.flat()[0]);
+  const val = toTime(args.flat()[0]);
   if (isNaN(val)) return "#VALUE!";
   return approxFloor(fractionOf(val) * 1440) % 60;
 });
 
 registerFunction("SECOND", (args) => {
-  const val = Number(args.flat()[0]);
+  const val = toTime(args.flat()[0]);
   if (isNaN(val)) return "#VALUE!";
   return Math.round(fractionOf(val) * 86400) % 60;
 });

@@ -12,6 +12,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A date with a time of day shows as the cell's format says, and formulas read
+  it.** The releases of holy-sheet after 2.15 return `2024-05-05T18:00:00Z` for
+  such a cell. With a date format it shows `2024-05-05`, with a date and time
+  format `2024-05-05 18:00:00` rather than the raw text. `HOUR`, `MINUTE`,
+  `SECOND`, `TEXT`, arithmetic and comparisons take the date cells of a file,
+  where they gave `#VALUE!` or false, and `DAY` gives the same day in every time
+  zone. Nothing to do.
 - **Opening a cell and leaving it unchanged no longer changes it**, however the
   edit ends: Enter, Tab, a click elsewhere, another sheet's tab or the formula
   bar. A text cell `"007"` that was only opened became the number 7, and

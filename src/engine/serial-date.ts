@@ -36,13 +36,26 @@ export function serialOfLocal(now: Date, withTime: boolean): number {
 }
 
 /**
- * Serial of a date string. A bare `YYYY-MM-DD` is that calendar date (JavaScript
- * would parse it as UTC midnight and a local reading would move it); anything
- * else is read in local time, as the user typed it.
+ * Serial of the ISO text a date cell of a file holds, `YYYY-MM-DD` or
+ * `YYYY-MM-DDTHH:MM:SSZ`, or null for any other text. The date and time are the
+ * ones written: the `Z` holy-sheet ends a time with is not a time zone to move
+ * them out of, since a spreadsheet date has none.
  */
+export function serialOfIso(text: string): number | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,9})?)?Z?)?$/.exec(text);
+  if (!m) return null;
+  const [year, month, day, hour, minute, second] = m.slice(1).map((part) => Number(part ?? 0));
+  if (hour > 23 || minute > 59 || second > 59) return null;
+  const serial = serialFromCivil(year, month - 1, day);
+  const date = dateOfSerial(serial);
+  if (date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null; // the 30th of February
+  return serial + (hour * 3600 + minute * 60 + second) / 86400;
+}
+
+/** Serial of a date string: ISO text as above, anything else in local time, as the user typed it. */
 export function serialOfString(text: string): number {
-  const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text.trim());
-  if (iso) return serialFromCivil(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
+  const iso = serialOfIso(text.trim());
+  if (iso !== null) return iso;
   const parsed = new Date(text);
   if (isNaN(parsed.getTime())) return NaN;
   return serialFromCivil(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
