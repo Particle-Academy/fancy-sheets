@@ -10,11 +10,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-30
+
 ### Added
 
 - **A cell can be shown by a number-format code: `format.formatCode`.** It is what
-  holy-sheet's `read()` returns for a format in a file that no `displayFormat`
-  describes, such as `[$NZ$-1409]#,##0.00` or `0.000 "kg"`. It is used when the
+  holy-sheet's `read()` returns, from the release after 2.15.0, for a format in a
+  file that no `displayFormat` describes, such as `[$NZ$-1409]#,##0.00` or `0.000 "kg"`. It is used when the
   cell has no `displayFormat`; setting one replaces it. The toolbar shows such a
   cell as "Custom", and its decimal buttons change the code. A code this package
   cannot render (fractions, elapsed time, conditions) shows the plain value.
@@ -25,8 +27,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **BREAKING (in a minor): `workbookFromRead` shows an amount whose currency the
   file reader could not name as a number, not as US dollars.** A read cell with
   `displayFormat: "currency"` and no `currency` now arrives with
-  `displayFormat: "number"` and the same decimal places. **What to do:** nothing
-  for files; holy-sheet names the currency in every other case. If you pass a
+  `displayFormat: "number"` and the same decimal places. holy-sheet up to 2.15.0
+  names only USD, EUR, GBP, JPY, INR and KRW, so an amount in New Zealand
+  dollars, for example, shows as a plain number until the holy-sheet release
+  after it, which keeps the name. Such a file saved again has a plain number
+  format there, not a dollar one. **What to do:** nothing for files. If you pass a
   schema of your own through `workbookFromRead` and mean dollars, say
   `currency: "USD"`. A cell you build yourself still defaults to USD.
 - The currency choice in the toolbar shows the sign of the cell's own currency,
