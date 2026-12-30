@@ -120,7 +120,7 @@ function csvCell(field: string): CellData {
 /** Convert CSV text to a WorkbookData */
 export function csvToWorkbook(csv: string, sheetName: string = "Sheet 1"): WorkbookData {
   const data = parseCSV(csv);
-  const sheet = createEmptySheet("sheet-1", sheetName);
+  const sheet = createEmptySheet("sheet-1", sheetName.trim() === "" ? "Sheet 1" : sheetName);
 
   for (let r = 0; r < data.length; r++) {
     for (let c = 0; c < data[r].length; c++) {

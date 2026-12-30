@@ -1,4 +1,5 @@
 import type { CellData } from "../types/cell";
+import { distinctSheetNames } from "../engine/sheet-names";
 import type { SheetData, WorkbookData } from "../types/sheet";
 
 type Json = Record<string, unknown>;
@@ -48,6 +49,8 @@ export function workbookFromRead(read: unknown): WorkbookData {
   const schema = isObject(read) ? read : {};
   const sheets = Array.isArray(schema.sheets) ? schema.sheets : [];
 
+  const names = distinctSheetNames(sheets.map((raw: unknown) => (isObject(raw) ? String(raw.name ?? "") : "")));
+
   const mapped = sheets.map((raw: unknown, i: number): SheetData => {
     const sheet = isObject(raw) ? raw : {};
     const cells: Record<string, CellData> = {};
@@ -58,7 +61,7 @@ export function workbookFromRead(read: unknown): WorkbookData {
 
     return {
       id: `s${i}`,
-      name: String(sheet.name ?? `Sheet${i + 1}`),
+      name: names[i],
       cells,
       // PHP writes widths for columns 0, 1, 2... as a JSON list.
       columnWidths: (Array.isArray(sheet.columnWidths)

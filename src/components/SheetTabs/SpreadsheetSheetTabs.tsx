@@ -1,6 +1,7 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useId } from "react";
 import { cn } from "@particle-academy/react-fancy";
 import { useSpreadsheet } from "../Spreadsheet/Spreadsheet.context";
+import { sheetNameProblem } from "../../engine/sheet-names";
 
 interface SpreadsheetSheetTabsProps {
   className?: string;
@@ -20,12 +21,15 @@ export function SpreadsheetSheetTabs({ className }: SpreadsheetSheetTabsProps) {
     [readOnly],
   );
 
+  // Said while the name is typed. Enter keeps the editor open on a name the
+  // sheet cannot have; leaving the editor keeps the old name.
+  const problemId = useId();
+  const problem = renamingId === null ? null : sheetNameProblem(workbook.sheets, renamingId, renameValue);
+
   const handleRenameConfirm = useCallback(() => {
-    if (renamingId && renameValue.trim()) {
-      renameSheet(renamingId, renameValue.trim());
-    }
+    if (renamingId && problem === null) renameSheet(renamingId, renameValue.trim());
     setRenamingId(null);
-  }, [renamingId, renameValue, renameSheet]);
+  }, [renamingId, problem, renameValue, renameSheet]);
 
   const activeSheet = workbook.sheets.find((s) => s.id === workbook.activeSheetId);
   const canDelete = !readOnly && workbook.sheets.length > 1 && activeSheet && renamingId !== activeSheet.id;
@@ -51,12 +55,14 @@ export function SpreadsheetSheetTabs({ className }: SpreadsheetSheetTabsProps) {
             {isRenaming ? (
               <input
                 aria-label={`Rename sheet ${sheet.name}`}
+                aria-invalid={problem !== null || undefined}
+                aria-describedby={problem !== null ? problemId : undefined}
                 className="rounded border border-[color:var(--fancy-p-info-500,var(--color-blue-500))] bg-[color:var(--fancy-surface,var(--color-white))] text-[color:var(--fancy-text,inherit)] px-2 py-0.5 text-[12px] outline-none dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))] dark:text-[color:var(--fancy-text-dark,var(--color-zinc-100))]"
                 value={renameValue}
                 onChange={(e) => setRenameValue(e.target.value)}
                 onBlur={handleRenameConfirm}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter") handleRenameConfirm();
+                  if (e.key === "Enter" && problem === null) handleRenameConfirm();
                   if (e.key === "Escape") {
                     // Handled: cancelling the rename is this Escape's whole
                     // job, so a full-screen workbook must not also close on it.
@@ -89,6 +95,16 @@ export function SpreadsheetSheetTabs({ className }: SpreadsheetSheetTabsProps) {
         );
       })}
       </div>
+      {problem !== null && (
+        <span
+          id={problemId}
+          role="alert"
+          data-fancy-sheets-rename-problem=""
+          className="px-2 text-[12px] text-[color:var(--fancy-p-danger-700,var(--color-red-700))] dark:text-[color:var(--fancy-p-danger-300,var(--color-red-300))]"
+        >
+          {problem}
+        </span>
+      )}
       {canDelete && (
         <button
           type="button"

@@ -10,6 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Every sheet has a name of its own.** Adding a sheet takes the first free number
+  (with "Sheet 1" and "Sheet 3" it added a second "Sheet 3"), renaming one to a name
+  another sheet has, in any letter case, or to nothing keeps the old name and the
+  editor says why, and `workbookFromRead` and `csvToWorkbook` no longer give a
+  repeated or an empty name. Nothing to do.
+
 ## [0.17.0] - 2026-12-30
 
 ### Fixed

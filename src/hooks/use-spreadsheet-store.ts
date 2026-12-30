@@ -4,6 +4,7 @@ import type { WorkbookData, SheetData } from "../types/sheet";
 import type { SelectionState, CellRange } from "../types/selection";
 import { createEmptyWorkbook, createEmptySheet } from "../types/sheet";
 import { parseAddress, toAddress } from "../engine/cell-utils";
+import { freeSheetName, sheetNameProblem } from "../engine/sheet-names";
 import { recalculateWorkbook } from "../engine/recalc";
 import { mergeCellFormat } from "../engine/cell-format";
 import { cellEditText, parseCellInput } from "../engine/cell-input";
@@ -274,9 +275,12 @@ function reducer(state: SpreadsheetState, action: Action): SpreadsheetState {
     }
 
     case "ADD_SHEET": {
-      const id = `sheet-${Date.now()}`;
-      const num = state.workbook.sheets.length + 1;
-      const sheet = createEmptySheet(id, `Sheet ${num}`);
+      const sheets = state.workbook.sheets;
+      // Two sheets added in one millisecond would share the time.
+      let stamp = Date.now();
+      while (sheets.some((s) => s.id === `sheet-${stamp}`)) stamp++;
+      const id = `sheet-${stamp}`;
+      const sheet = createEmptySheet(id, freeSheetName(sheets.map((s) => s.name)));
       return {
         ...state,
         workbook: {
@@ -288,6 +292,8 @@ function reducer(state: SpreadsheetState, action: Action): SpreadsheetState {
 
     case "RENAME_SHEET":
       if (state.workbook.sheets.find((s) => s.id === action.sheetId)?.name === action.name) return state;
+      // A formula could not tell two sheets of one name apart: the old name stays.
+      if (sheetNameProblem(state.workbook.sheets, action.sheetId, action.name) !== null) return state;
       return {
         ...state,
         workbook: {
