@@ -55,8 +55,9 @@ export function workbookFromRead(read: unknown): WorkbookData {
     const sheet = isObject(raw) ? raw : {};
     const cells: Record<string, CellData> = {};
 
-    for (const [address, cell] of Object.entries(isObject(sheet.cells) ? sheet.cells : {})) {
-      cells[address] = toCell(cell);
+    const sourceCells = isObject(sheet.cells) ? sheet.cells : {};
+    for (const address of Object.keys(sourceCells)) {
+      cells[address] = toCell(sourceCells[address]);
     }
 
     return {

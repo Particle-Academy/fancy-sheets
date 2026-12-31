@@ -10,6 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Large imported workbooks convert without building an entry pair for every
+  cell. Mapped fields, cell order and existing limits stay the same.
+  **Consumer action:** None.
+
 ## [0.18.2] - 2026-12-31
 
 ### Fixed
