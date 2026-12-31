@@ -12,12 +12,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Slow saves no longer let an older workbook overwrite newer edits.
-  `useSheetSync` sends one full save at a time and coalesces waiting edits into
-  the latest snapshot. The status accounts for queued work, and unmount saves
-  only waiting edits, including those behind an active request. Completed
-  debounce/flush writes are not repeated on unmount. Failed snapshots are not
-  retried automatically. Nothing to change in consumer code.
+- Workbook edits could be lost when a slower, older save finished after a newer
+  one. `useSheetSync` now saves one snapshot at a time and queues the latest
+  edits. Pending edits are saved on unmount; a failed last save gets one more
+  attempt on unmount, without automatic retries while mounted.
+  **Consumer action:** None for the built-in save. A custom `transport.persist`
+  must resolve or reject; give its request a time limit so a stuck save cannot
+  block later edits.
 
 ### Changed
 
