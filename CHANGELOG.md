@@ -10,6 +10,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Slow saves no longer let an older workbook overwrite newer edits.
+  `useSheetSync` sends one full save at a time and coalesces waiting edits into
+  the latest snapshot. The status accounts for queued work, and unmount saves
+  only waiting edits, including those behind an active request. Completed
+  debounce/flush writes are not repeated on unmount. Failed snapshots are not
+  retried automatically. Nothing to change in consumer code.
+
 ### Changed
 
 - Tests: the `spreadsheet/open-csv` and `spreadsheet/shown-number` rows of
