@@ -10,10 +10,20 @@ import { buildDependencyGraph, detectCircularRefs, getRecalculationOrder } from 
 /**
  * Recalculate every formula cell in a workbook, resolving cross-sheet
  * references. Pure — no React, no DOM — so it runs headless in Node for SSR,
- * snapshots, export pipelines, and tests. Returns a new workbook with each
- * formula cell's `computedValue` populated.
+ * snapshots, export pipelines, and tests. Returns the same workbook when it has
+ * no formulas; otherwise a new one with each formula's `computedValue` populated.
  */
 export function recalculateWorkbook(workbook: WorkbookData): WorkbookData {
+  // Plain uploads can contain millions of cells. Inspect each own cell at most
+  // once, without allocating Object.entries arrays or building empty graphs.
+  const hasFormula = workbook.sheets.some((sheet) => {
+    for (const address in sheet.cells) {
+      if (Object.prototype.hasOwnProperty.call(sheet.cells, address) && sheet.cells[address].formula) return true;
+    }
+    return false;
+  });
+  if (!hasFormula) return workbook;
+
   // Recalculate sequentially so cross-sheet refs see already-computed values
   const recalculated: SheetData[] = [];
   for (const sheet of workbook.sheets) {

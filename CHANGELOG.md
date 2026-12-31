@@ -10,6 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Opening a large workbook without formulas no longer repeats the formula scan
+  or replaces the workbook object during recalculation. Formula results are
+  unchanged. **Consumer action:** None.
+
 ## [0.18.1] - 2026-12-31
 
 ### Fixed

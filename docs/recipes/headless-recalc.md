@@ -21,10 +21,11 @@ computed.sheets[0].cells.A3.computedValue; // 30
 computed.sheets[0].cells.B1.computedValue; // 60
 ```
 
-`recalculateWorkbook` returns a **new** workbook (inputs are not mutated), runs a
-repeated sweep so cross-sheet references resolve in any order, topologically
-orders dependent cells, and marks circular references `#CIRC!` / runtime failures
-`#ERROR!`.
+With formulas, `recalculateWorkbook` returns a **new** workbook (inputs are not
+mutated), runs a repeated sweep so cross-sheet references resolve in any order,
+topologically orders dependent cells, and marks circular references `#CIRC!` /
+runtime failures `#ERROR!`. With no formulas, it inspects each cell at most once
+and returns the original workbook unchanged.
 
 ## Single sheet
 
