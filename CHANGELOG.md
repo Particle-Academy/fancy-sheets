@@ -10,11 +10,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.18.2] - 2026-12-31
+
 ### Fixed
 
 - Opening a large workbook without formulas no longer repeats the formula scan
   or replaces the workbook object during recalculation. Formula results are
-  unchanged. **Consumer action:** None.
+  unchanged. **Consumer action:** none, unless your own code calls
+  `recalculateWorkbook()` and then edits what it returns: without formulas that is
+  the workbook you passed in, no longer a copy, so copy it before you edit it.
 
 ## [0.18.1] - 2026-12-31
 
